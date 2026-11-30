@@ -7,58 +7,30 @@
 <meta name="theme-color" content="#fafafa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Change">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>
-html,body{margin:0;height:100%;background:#fafafa}
-body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
-iframe{display:block;border:0;width:100%;height:100%}
-#nb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9;direction:rtl;font-family:-apple-system,'Segoe UI',Arial,sans-serif}
-#nb.on{display:flex}#nb span{flex:1;font-size:14px;line-height:1.4}
-#nb button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-#nbY{background:#fff;color:#0a0a0a}#nbN{background:transparent;color:#bbb}
-</style>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-// Phone notifications (OneSignal). The portal inside the frame tells this page who signed in, as an opaque id.
-window.OneSignalDeferred = window.OneSignalDeferred || [];
-var who = null, ready = false;
-OneSignalDeferred.push(async function (OneSignal) {
-  await OneSignal.init({ appId: "c42c835b-0cae-4106-a00c-19e0771f779e", safari_web_id: "web.onesignal.auto.162dc776-ab2c-42c2-8206-1135116280d4", serviceWorkerPath: "sw.js", serviceWorkerParam: { scope: "/" } });
-  ready = true; if (who !== null) link();
-});
-function bar(show) { document.getElementById('nb').classList.toggle('on', !!show); }
-function link() {
-  OneSignalDeferred.push(async function (OneSignal) {
-    try {
-      if (who) {
-        await OneSignal.login(who);
-        var skip = ''; try { skip = localStorage.getItem('nbSkip') || ''; } catch (e) {}
-        if (!OneSignal.Notifications.permission && OneSignal.Notifications.isPushSupported() && !skip) bar(true);
-      } else { await OneSignal.logout(); bar(false); }
-    } catch (e) {}
-  });
-}
-window.addEventListener('message', function (e) {
-  var host = String(e.origin || '').replace(/^https:\/\//, '');
-  if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(host)) return;
-  var d = e.data || {};
-  if (d.change === 'rem') { try { if (d.k) localStorage.setItem('chg_rem', d.k); else localStorage.removeItem('chg_rem'); } catch (x) {} return; }
-  if (d.change === 'getrem') { var k = ''; try { k = localStorage.getItem('chg_rem') || ''; } catch (x) {} try { e.source.postMessage({ change: 'rem', k: k }, e.origin); } catch (x) {} return; }
-  if (d.change !== 'push') return;
-  who = d.pid || ''; if (ready) link();
-});
-function allow() { bar(false); OneSignalDeferred.push(async function (OneSignal) { try { await OneSignal.Notifications.requestPermission(); } catch (e) {} }); }
-function later() { bar(false); try { localStorage.setItem('nbSkip', '1'); } catch (e) {} }
-</script>
+<style>html,body{margin:0;height:100%;background:#fafafa}#ld{display:grid;place-items:center;height:100%;font:15px -apple-system,Segoe UI,Arial,sans-serif;color:#777}</style>
 </head>
 <body>
-<iframe id="app" title="Change Employee Portal"
-src="https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec"
-allow="geolocation *; clipboard-write *"></iframe>
-<div id="nb"><span>فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button id="nbY" type="button" onclick="allow()">تفعيل</button><button id="nbN" type="button" onclick="later()">بعدين</button></div>
+<div id="ld">Loading…</div>
+<script>
+/* Opens the portal straight from this phone's saved copy (instant), then saves the newest version for next time. */
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
+  var HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+    '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Change">' +
+    '<script src="shim.js?v=1"><\/script><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer><\/script>';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function boot(html) { if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { boot(html); }); return; } var i = html.indexOf('<head>'); html = i >= 0 ? html.slice(0, i + 6) + HEAD + html.slice(i + 6) : HEAD + html; document.open(); document.write(html); document.close(); }
+  function fresh() { return fetch(EXEC + '?raw=1', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { if (t.indexOf('<html') < 0) throw new Error('bad page'); return t; }); }
+  var saved = get('p_html');
+  if (saved) { boot(saved); fresh().then(function (t) { if (t !== saved) put('p_html', t); }).catch(function () {}); }
+  else fresh().then(function (t) { put('p_html', t); boot(t); }).catch(function () { document.getElementById('ld').textContent = 'No connection. Check your internet and open the app again.'; });
+})();
+</script>
 </body>
 </html>
