@@ -1,4 +1,4 @@
-/* Change portal preferences v2: Light / Dark mode, عربي / English, and the neon month picker.
+/* Change portal preferences v3: Light / Dark mode, عربي / English, and the neon month picker.
    Loaded by the portal page. Each person's choice is remembered on their own phone/computer. */
 (function () {
   if (window.__ptPrefs) return; window.__ptPrefs = 1;
@@ -140,7 +140,7 @@
     'Annual Leave': 'أجازة اعتيادي', 'Half Annual Leave': 'نص يوم اعتيادي', 'Casual Leave': 'أجازة عارضة', 'Regular Permission': 'إذن', 'Work Mission': 'مأمورية', 'Remotely': 'ريموت', 'Sick Leave': 'أجازة مرضي',
     'From': 'من', 'To': 'إلى', 'From time': 'من الساعة', 'To time': 'للساعة', 'Send request': 'ابعت الطلب', 'Send anyway': 'ابعت برضه',
     'Loading your requests…': 'جاري تحميل طلباتك…', 'Leave type': 'نوع الأجازة', 'Back': 'رجوع', 'Menu': 'القايمة',
-    'Search by name or ID': 'دوّر بالاسم أو الكود', 'for example 27': 'مثلاً 27', 'Permissions this month': 'أذونات الشهر ده', 'Manual deduction': 'خصم يدوي', 'Leave balance': 'رصيد الأجازات', 'Overtime': 'أوفر تايم', 'Deduction': 'خصم', 'Raise': 'زيادة', 'Payroll month': 'شهر المرتب', 'Filter': 'فلتر',
+    'Search by name or ID': 'دوّر بالاسم أو الكود', 'for example 27': 'مثلاً 27', 'Tap any day to see everyone who is off that day.': 'دوس على أي يوم تشوف كل اللي واخدين فيه أجازة أو إذن أو ريموت.', 'Permissions this month': 'أذونات الشهر ده', 'Manual deduction': 'خصم يدوي', 'Leave balance': 'رصيد الأجازات', 'Overtime': 'أوفر تايم', 'Deduction': 'خصم', 'Raise': 'زيادة', 'Payroll month': 'شهر المرتب', 'Filter': 'فلتر',
     'Your first-time code comes from HR. You use it once.': 'كود أول مرة بتاخده من HR وبتستخدمه مرة واحدة.',
     'The two passwords do not match.': 'كلمتين السر مش زي بعض.', 'Signing in…': 'جاري الدخول…',
     'Base salary': 'المرتب الأساسي', 'Raise this month': 'زيادة الشهر ده', 'Raise reason': 'سبب الزيادة', 'Salary including raises': 'المرتب شامل الزيادات',
@@ -196,7 +196,7 @@
     var w = words(t); return w !== t ? w : null;
   }
   var orig = new WeakMap(), touched = [];
-  var SKIP = 'script,style,textarea,#mc,#mcb,#mq,#ptfix,.ptsw,code,pre';
+  var SKIP = 'script,style,textarea,#mc,#mcb,#mq,#ptfix,.ptsw,#ptday,code,pre';
   function arText(root) {
     if (!root) return;
     if (root.nodeType === 3) { arNode(root); return; }
@@ -281,7 +281,7 @@
     qTimer = 0; var L = pend; pend = [];
     placeSwitches();
     L.forEach(function (n) { if (lang === 'ar') arText(n); if (theme === 'dark' && n.nodeType === 1) darkInline(n); neon(n.nodeType === 1 ? n : n.parentNode); });
-    neon(document);
+    neon(document); markTl();
     if (cssDirty && theme === 'dark') { cssDirty = false; buildDark(); }
   }
   new MutationObserver(function (ms) {
@@ -299,6 +299,98 @@
     if (pend.length && !qTimer) qTimer = setTimeout(flush, 60);
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'hidden'] });
 
+  /* ---------------- timeline: tap a day to see everyone who is off that day ---------------- */
+  var dayCss = document.createElement('style');
+  dayCss.textContent =
+    '#tlg .tlc.pt-has,#tlg .tld{cursor:pointer}#tlg .tlc.pt-has:hover{outline:2px solid #00d9ff;outline-offset:-2px}' +
+    '#tlg .tlc .pt-more{display:block;font-size:11px;font-weight:700;color:#007f99;margin-top:2px}' +
+    '#ptday{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '#ptday[hidden]{display:none!important}' +
+    '#ptday .bx{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:var(--f)}' +
+    '#ptday .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}#ptday h3{margin:0;font-size:18px}' +
+    '#ptday .x{border:0;background:none;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;padding:0 4px}' +
+    '#ptday .ct{color:var(--mute);font-size:13px;margin-bottom:10px}#ptday h4{margin:12px 0 6px;font-size:14px}' +
+    '#ptday ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}#ptday li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}' +
+    '#ptday li small{color:var(--mute);white-space:nowrap}.pt-tlhint{font-size:13px;color:var(--mute);margin:6px 0 0}';
+  (document.head || document.documentElement).appendChild(dayCss);
+  function tlData() { try { return typeof TLD !== 'undefined' ? TLD : window.TLD; } catch (e) { return window.TLD; } }
+  function tlMonth() {
+    try { if (typeof TLM !== 'undefined' && TLM) return TLM; } catch (e) {}
+    var d = tlData(), it = d && d.items && d.items[0]; return it ? String(it.d).slice(0, 7) : '';
+  }
+  function L(en, ar) { return lang === 'ar' ? ar : en; }
+  var dayBox = null;
+  function showDay(key) {
+    var d = tlData(); if (!d || !key) return;
+    var list = (d.items || []).filter(function (i) { return i.d === key; }).sort(function (a, b) { return String(a.n).localeCompare(String(b.n)); });
+    if (!list.length) return;
+    var p = key.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    var title = dt.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    var groups = [
+      [L('Leave', 'أجازات'), function (i) { return !/Permission|Remote|Mission/.test(i.t); }],
+      [L('Permissions', 'أذونات'), function (i) { return /Permission/.test(i.t); }],
+      [L('Remote', 'ريموت'), function (i) { return /Remote/.test(i.t); }],
+      [L('Work mission', 'مأموريات'), function (i) { return /Mission/.test(i.t); }]
+    ];
+    var kind = function (i) {
+      if (/Half/.test(i.t)) return L('Half day', 'نص يوم');
+      if (/Casual/.test(i.t)) return L('Casual', 'عارضة');
+      if (/Sick/.test(i.t)) return L('Sick', 'مرضي');
+      if (/Permission/.test(i.t)) return i.t1 ? i.t1 + (i.t2 ? '–' + i.t2 : '') : '';
+      if (/Annual/.test(i.t)) return L('Annual', 'اعتيادي');
+      return '';
+    };
+    if (!dayBox) {
+      dayBox = document.createElement('div'); dayBox.id = 'ptday'; dayBox.hidden = true;
+      dayBox.addEventListener('click', function (e) { if (e.target === dayBox || (e.target.closest && e.target.closest('.x'))) dayBox.hidden = true; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dayBox) dayBox.hidden = true; });
+      document.body.appendChild(dayBox);
+    }
+    var bx = document.createElement('div'); bx.className = 'bx';
+    var hd = document.createElement('div'); hd.className = 'hd';
+    var h3 = document.createElement('h3'); h3.textContent = title;
+    var x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', L('Close', 'إغلاق'));
+    hd.appendChild(h3); hd.appendChild(x); bx.appendChild(hd);
+    var ct = document.createElement('div'); ct.className = 'ct'; ct.textContent = L(list.length + (list.length === 1 ? ' person' : ' people'), list.length + (list.length === 1 ? ' شخص' : list.length <= 10 ? ' أشخاص' : ' شخص')); bx.appendChild(ct);
+    groups.forEach(function (gp) {
+      var G = list.filter(gp[1]); if (!G.length) return;
+      var h4 = document.createElement('h4'); h4.textContent = gp[0] + ' (' + G.length + ')'; bx.appendChild(h4);
+      var ul = document.createElement('ul');
+      G.forEach(function (i) {
+        var li = document.createElement('li'); var nm = document.createElement('span'); nm.textContent = i.n;
+        li.appendChild(nm); var k = kind(i); if (k) { var sm = document.createElement('small'); sm.textContent = k; li.appendChild(sm); }
+        ul.appendChild(li);
+      });
+      bx.appendChild(ul);
+    });
+    dayBox.replaceChildren(bx); dayBox.hidden = false;
+  }
+  function cellKey(c) {
+    if (c.classList.contains('tld')) {   // phone list view: the heading holds the date
+      var d = tlData(); var idx = [].indexOf.call(c.parentNode.querySelectorAll('.tld'), c);
+      var keys = Object.keys(((d && d.items) || []).reduce(function (o, i) { o[i.d] = 1; return o; }, {})).sort();
+      return keys[idx] || '';
+    }
+    var b = c.querySelector('b'), m = tlMonth(); if (!b || !m) return '';
+    var n = parseInt(String(b.textContent).replace(/[٠-٩]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(x); }), 10);
+    return n ? m + '-' + (n < 10 ? '0' : '') + n : '';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('#tlg .tlc, #tlg .tld'); if (!c || c.classList.contains('x')) return;
+    var k = cellKey(c); if (k) showDay(k);
+  });
+  function markTl() {
+    var g = document.getElementById('tlg'); if (!g) return;
+    [].slice.call(g.querySelectorAll('.tlc')).forEach(function (c) {
+      var n = c.querySelectorAll('.tlx').length;
+      c.classList.toggle('pt-has', n > 0);
+    });
+    var box = document.getElementById('tlbox');
+    if (box && !box.querySelector('.pt-tlhint')) {
+      var hint = document.createElement('p'); hint.className = 'pt-tlhint'; hint.textContent = 'Tap any day to see everyone who is off that day.';
+      g.parentNode.insertBefore(hint, g);
+    }
+  }
   var stuck = false;
   window.addEventListener('scroll', function () {
     var t = document.querySelector('#app>.top'); if (!t) return;
