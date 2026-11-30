@@ -45,7 +45,10 @@ function link() {
 window.addEventListener('message', function (e) {
   var host = String(e.origin || '').replace(/^https:\/\//, '');
   if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(host)) return;
-  var d = e.data || {}; if (d.change !== 'push') return;
+  var d = e.data || {};
+  if (d.change === 'rem') { try { if (d.k) localStorage.setItem('chg_rem', d.k); else localStorage.removeItem('chg_rem'); } catch (x) {} return; }
+  if (d.change === 'getrem') { var k = ''; try { k = localStorage.getItem('chg_rem') || ''; } catch (x) {} try { e.source.postMessage({ change: 'rem', k: k }, e.origin); } catch (x) {} return; }
+  if (d.change !== 'push') return;
   who = d.pid || ''; if (ready) link();
 });
 function allow() { bar(false); OneSignalDeferred.push(async function (OneSignal) { try { await OneSignal.Notifications.requestPermission(); } catch (e) {} }); }
