@@ -13,17 +13,49 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#fafafa}
-  body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
-  iframe{display:block;border:0;width:100%;height:100%}
+html,body{margin:0;height:100%;background:#fafafa}
+body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+iframe{display:block;border:0;width:100%;height:100%}
+#nb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9;direction:rtl;font-family:-apple-system,'Segoe UI',Arial,sans-serif}
+#nb.on{display:flex}#nb span{flex:1;font-size:14px;line-height:1.4}
+#nb button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#nbY{background:#fff;color:#0a0a0a}#nbN{background:transparent;color:#bbb}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+// Phone notifications (OneSignal). The portal inside the frame tells this page who signed in, as an opaque id.
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+var who = null, ready = false;
+OneSignalDeferred.push(async function (OneSignal) {
+  await OneSignal.init({ appId: "c42c835b-0cae-4106-a00c-19e0771f779e", safari_web_id: "web.onesignal.auto.162dc776-ab2c-42c2-8206-1135116280d4", serviceWorkerPath: "sw.js", serviceWorkerParam: { scope: "/" } });
+  ready = true; if (who !== null) link();
+});
+function bar(show) { document.getElementById('nb').classList.toggle('on', !!show); }
+function link() {
+  OneSignalDeferred.push(async function (OneSignal) {
+    try {
+      if (who) {
+        await OneSignal.login(who);
+        var skip = ''; try { skip = localStorage.getItem('nbSkip') || ''; } catch (e) {}
+        if (!OneSignal.Notifications.permission && OneSignal.Notifications.isPushSupported() && !skip) bar(true);
+      } else { await OneSignal.logout(); bar(false); }
+    } catch (e) {}
+  });
+}
+window.addEventListener('message', function (e) {
+  var host = String(e.origin || '').replace(/^https:\/\//, '');
+  if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(host)) return;
+  var d = e.data || {}; if (d.change !== 'push') return;
+  who = d.pid || ''; if (ready) link();
+});
+function allow() { bar(false); OneSignalDeferred.push(async function (OneSignal) { try { await OneSignal.Notifications.requestPermission(); } catch (e) {} }); }
+function later() { bar(false); try { localStorage.setItem('nbSkip', '1'); } catch (e) {} }
+</script>
 </head>
 <body>
 <iframe id="app" title="Change Employee Portal"
-  src="https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec"
-  allow="geolocation *; clipboard-write *"></iframe>
-<script>
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-</script>
+src="https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec"
+allow="geolocation *; clipboard-write *"></iframe>
+<div id="nb"><span>فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button id="nbY" type="button" onclick="allow()">تفعيل</button><button id="nbN" type="button" onclick="later()">بعدين</button></div>
 </body>
 </html>
