@@ -1,5 +1,5 @@
-/* Change mascot v11 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
-(function () { var st = document.createElement("style"); st.textContent = "#mcb{max-width:min(330px,88vw)!important}#mcb .tx{max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain}#mcb .tx .uq{display:block;width:fit-content;max-width:88%;margin:10px 0 4px auto;padding:3px 10px;border-radius:12px;background:var(--line);font-size:13px}#mcb .tx .uq:first-child{margin-top:0}#mcb .tx .ua{display:block}\n#cb-btn{display:none!important}\n#mc{position:fixed;left:0;top:0;width:118px;z-index:9989;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}\n#mc[hidden],#mq[hidden],#mcb[hidden]{display:none!important}\n#mc.drag{cursor:grabbing}\n#mc .bd{position:relative;transform-origin:50% 100%;animation:mcb 3.2s ease-in-out infinite}\n#mc.drag .bd{animation:none;transform:scale(1.06) rotate(-3deg)}\n#mc img{width:100%;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.14));pointer-events:none;-webkit-user-drag:none}\n#mc.jump .bd{animation:mcj .45s ease-in-out 3}\n#mc.huh .bd{animation:mch .5s ease-in-out 2}\n@keyframes mcb{50%{transform:scale(1.012,1.028)}}\n@keyframes mcj{50%{transform:translateY(-18px)}}\n@keyframes mch{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}\n#mc .cup{position:absolute;width:30%;left:4%;top:60%;pointer-events:none}\n#mc .cup[hidden]{display:none}\n#mc .cup .st{animation:mcs 1.8s ease-in-out infinite}#mc .cup .st+.st{animation-delay:.6s}\n@keyframes mcs{0%{opacity:0;transform:translateY(4px)}50%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}\n#mq{position:fixed;left:0;top:0;width:min(250px,80vw);display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);direction:rtl}\n#mq input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16px var(--f);color:var(--ink);padding:6px 2px;unicode-bidi:plaintext}\n#mq button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center}\n#mcb{position:fixed;left:0;top:0;max-width:min(270px,82vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 13px;font:14px/1.6 var(--f);z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);}\n#mcb{display:flex;gap:6px;align-items:flex-start}\n#mcb .tx{flex:1;white-space:pre-line;unicode-bidi:plaintext;text-align:start}\n#mcb .x{flex:none;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}\n#mc .notes{position:absolute;top:-4%;right:2%;font-size:20px;color:#8a6a50;pointer-events:none}\n#mc .notes[hidden]{display:none}\n#mc .notes span{position:absolute;opacity:0;animation:mcn 2.4s ease-out infinite}\n#mc .notes span:nth-child(2){animation-delay:.8s;right:14px}#mc .notes span:nth-child(3){animation-delay:1.6s;right:-6px}\n@keyframes mcn{0%{opacity:0;transform:translateY(10px) rotate(-10deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(12deg)}}\n#mc.hum .bd{animation:mcm 1.2s ease-in-out infinite}\n@keyframes mcm{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}\n#mc.morning .bd{animation:mcp 1.5s ease-in-out infinite}\n@keyframes mcp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.01,1.02)}}\n#mc.night .bd{animation-duration:5.5s}\n#mc.walk .bd{animation:mcw .5s ease-in-out infinite}\n@keyframes mcw{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}\n#mc.yawn .bd{animation:mcy 2.4s ease-in-out 1}\n@keyframes mcy{0%{transform:none}35%{transform:scale(1.04,1.09) rotate(-2deg)}65%{transform:scale(1.03,1.07) rotate(2deg)}100%{transform:none}}\n"; (document.head || document.documentElement).appendChild(st); })();
+/* Change mascot v13 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
+(function () { var st = document.createElement("style"); st.textContent = "#mcb{max-width:min(330px,88vw)!important}#mcb .tx{max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain}#mcb .tx .uq{display:block;width:fit-content;max-width:88%;margin:10px 0 4px auto;padding:3px 10px;border-radius:12px;background:var(--line);font-size:13px}#mcb .tx .uq:first-child{margin-top:0}#mcb .tx .ua{display:block}\n#cb-btn{display:none!important}\n#mc{position:fixed;left:0;top:0;width:118px;z-index:9989;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}\n#mc[hidden],#mq[hidden],#mcb[hidden]{display:none!important}\n#mc.drag{cursor:grabbing}\n#mc .bd{position:relative;transform-origin:50% 100%;animation:mcb 3.2s ease-in-out infinite}\n#mc.drag .bd{animation:none;transform:scale(1.06) rotate(-3deg)}\n#mc img{width:100%;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.14));pointer-events:none;-webkit-user-drag:none}\n#mc.jump .bd{animation:mcj .45s ease-in-out 3}\n#mc.huh .bd{animation:mch .5s ease-in-out 2}\n@keyframes mcb{50%{transform:scale(1.012,1.028)}}\n@keyframes mcj{50%{transform:translateY(-18px)}}\n@keyframes mch{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}\n#mc .cup{position:absolute;width:30%;left:4%;top:60%;pointer-events:none}\n#mc .cup[hidden]{display:none}\n#mc .cup .st{animation:mcs 1.8s ease-in-out infinite}#mc .cup .st+.st{animation-delay:.6s}\n@keyframes mcs{0%{opacity:0;transform:translateY(4px)}50%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}\n#mq{position:fixed;left:0;top:0;width:min(250px,80vw);display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);direction:rtl}\n#mq input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16px var(--f);color:var(--ink);padding:6px 2px;unicode-bidi:plaintext}\n#mq button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center}\n#mcb{position:fixed;left:0;top:0;max-width:min(270px,82vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 13px;font:14px/1.6 var(--f);z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);}\n#mcb{display:flex;gap:6px;align-items:flex-start}\n#mcb .tx{flex:1;white-space:pre-line;unicode-bidi:plaintext;text-align:start}\n#mcb .x{flex:none;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}\n#mc .notes{position:absolute;top:-4%;right:2%;font-size:20px;color:#8a6a50;pointer-events:none}\n#mc .notes[hidden]{display:none}\n#mc .notes span{position:absolute;opacity:0;animation:mcn 2.4s ease-out infinite}\n#mc .notes span:nth-child(2){animation-delay:.8s;right:14px}#mc .notes span:nth-child(3){animation-delay:1.6s;right:-6px}\n@keyframes mcn{0%{opacity:0;transform:translateY(10px) rotate(-10deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(12deg)}}\n#mc.hum .bd{animation:mcm 1.2s ease-in-out infinite}\n@keyframes mcm{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}\n#mc.morning .bd{animation:mcp 1.5s ease-in-out infinite}\n@keyframes mcp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.01,1.02)}}\n#mc.night .bd{animation-duration:5.5s}\n#mc.walk .bd{animation:mcw .5s ease-in-out infinite}#mc .fl{position:relative}#mc .fl>img{position:relative;z-index:1}#mc .lg{position:absolute;inset:0;z-index:0;background-size:100% 100%;background-repeat:no-repeat;display:none;pointer-events:none}#mc.walk:not(.sit) .lg{display:block}#mc.walk:not(.sit) .fl>img{clip-path:inset(0 0 calc(100% - var(--hip,80%)) 0)}#mc .lg.l{clip-path:polygon(0 calc(var(--hip,80%) - 3%),var(--mid,50%) calc(var(--hip,80%) - 3%),var(--mid,50%) 100%,0 100%);transform-origin:calc(var(--mid,50%) - 11%) var(--hip,80%)}#mc .lg.r{clip-path:polygon(var(--mid,50%) calc(var(--hip,80%) - 3%),100% calc(var(--hip,80%) - 3%),100% 100%,var(--mid,50%) 100%);transform-origin:calc(var(--mid,50%) + 11%) var(--hip,80%)}#mc.walk .lg.l{animation:mcl .5s ease-in-out infinite}#mc.walk .lg.r{animation:mcl .5s ease-in-out infinite;animation-delay:-.25s}@keyframes mcl{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}\n@keyframes mcw{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}\n#mc.yawn .bd{animation:mcy 2.4s ease-in-out 1}\n@keyframes mcy{0%{transform:none}35%{transform:scale(1.04,1.09) rotate(-2deg)}65%{transform:scale(1.03,1.07) rotate(2deg)}100%{transform:none}}\n"; (document.head || document.documentElement).appendChild(st); })();
 
 (function () {
   var B = 'https://hrchangegbr-web.github.io/char/';
@@ -17,7 +17,19 @@
   function me() { return f() ? 'سعدية' : 'مرزوق'; }
   function tok() { return (rec && rec.token) || (typeof window.tok === 'string' ? window.tok : ''); }
   function preload() { Object.keys(M).forEach(function (k) { var i = new Image(); i.src = B + pre + M[k] + '.png'; }); var s = new Image(); s.onload = function () { hasSit = true; }; s.onerror = function () { hasSit = false; }; s.src = B + pre + 'sit.png'; }
-  function face(k) { if (!img) return; if (k === 'sit') { sitting = true; img.src = B + pre + 'sit.png'; return; } sitting = false; img.src = B + pre + (M[k] || M.n) + '.png'; }
+  var fl = null, legL = null, legR = null;
+  var LEGS = { f: { front: [81, 54.7], tq: [80.3, 56.6] }, b: { front: [79.3, 43.3], tq: [79.3, 40.9] } };   // hip line and the gap between the legs, in % of the picture
+  function face(k) {
+    if (!img) return;
+    if (k === 'sit') { sitting = true; el && el.classList.add('sit'); img.src = B + pre + 'sit.png'; return; }
+    sitting = false; if (el) el.classList.remove('sit');
+    var file = M[k] || M.n; img.src = B + pre + file + '.png';
+    if (legL && el) {
+      var L = LEGS[pre === 'b_' ? 'b' : 'f'][file === 'tq' ? 'tq' : 'front'];
+      el.style.setProperty('--hip', L[0] + '%'); el.style.setProperty('--mid', L[1] + '%');
+      legL.style.backgroundImage = legR.style.backgroundImage = 'url("' + img.src + '")';
+    }
+  }
 
   /* ---------- the only sound: a short "huh?" when he doesn't understand ---------- */
   var ac = null;
@@ -204,7 +216,7 @@
   var HOW = /ازاي|ازى|عايز|عاوز|عايزه|عاوزه|محتاج|محتاجه|اقدر|ممكن|how|want|need|can i/;
 
   var INTENTS = [
-    { re: /(انا )?اسمي (ايه|اي)|انا مين|تعرفني|تعرفيني|عارفني|عارفاني|دلعني|دلعيني|what.s my name/, go: function () { return Promise.resolve(['h', f() ? 'عارفاكي طبعاً 😍 إنتي ' + nick() + ' يا قمر' : 'عارفك طبعاً 😎 إنت ' + arName() + ' يا كبير']); } },
+    { re: /(انا )?اسمي (ايه|اي)|انا مين|تعرفني|تعرفيني|عارفني|عارفاني|دلعني|دلعيني|what.s my name/, go: function () { return Promise.resolve(['h', f() ? 'عارفاكي طبعاً يا ستي 😄 إنتي ' + nick() : 'عارفك طبعاً 😎 إنت ' + arName() + ' يا كبير']); } },
     { re: /(لخص|لخصلي|ملخص|summar|الصفحه دي|الصفحه المفتوحه|الصفحه اللي قدامي|ايه اللي في الصفحه|الصفحه فيها ايه)/, go: function () { var x = curSec(); return Promise.resolve(x ? ['d', summarize(x)] : ['d', 'مش شايف صفحة مفتوحة قدامك 🤔 ' + g('افتح', 'افتحي') + ' صفحة وأنا ألخصهالك']); } },
     { test: function (t) { return /(البيت|home)/.test(t) && /(اوفر ?تايم|اضافي|overtime|بليل|بالليل|اكمل|اشتغل|بعد الشغل)/.test(t); }, go: function () { return Promise.resolve(['d', g('لو هتكمل شغل من البيت:\n• افتح البورتال ودوس 🏠 Overtime from home (تحت Clock in/out)\n• أول ما تخلص دوس ⏹ Stop overtime\nالوقت بيتحسب أوفر تايم أوتوماتيك (×1.5، والجمعة والسبت ×2) من غير موافقة، وهيظهر في Pay details 💪', 'لو هتكملي شغل من البيت:\n• افتحي البورتال ودوسي 🏠 Overtime from home (تحت Clock in/out)\n• أول ما تخلصي دوسي ⏹ Stop overtime\nالوقت بيتحسب أوفر تايم أوتوماتيك (×1.5، والجمعة والسبت ×2) من غير موافقة، وهيظهر في Pay details 💪')]); } },
     { test: function (t) { return /(مين|حد|فيه حد|في حد|who|مين اللي|ايه اللي)/.test(t) && /(اجاز|اذن|ريموت|من البيت|مامور|غايب|مش جاي|مش موجود|off|leave|remote|permission|mission|absent)/.test(t) || /(اجازات|اذونات|الريموت).*(النهارده|انهارده|بكره|امبارح|الاسبوع|يوم|السبت|الحد|الاحد|الاتنين|التلات|الاربع|الخميس)/.test(t); }, go: function (t) { return whoOff(t); } },
@@ -321,7 +333,7 @@
       } },
     { re: /اتعينت|تعييني|بدات|hire|joined/, go: function () { return Promise.resolve(rec.hire ? ['h', g('انت معانا من ', 'انتي معانا من ') + rec.hire + ' 🎉'] : null); } },
     { re: /وظيفتي|شغلتي|قسمي|منصبي|job|title|department/, go: function () { return Promise.resolve(rec.job ? ['h', g('انت ', 'انتي ') + rec.job + (rec.dept ? ' في ' + rec.dept : '')] : null); } },
-    { re: /شكرا|متشكر|ميرسي|thank/, go: function () { return Promise.resolve(['h', g('العفو يا باشا 😊', 'العفو يا قمر 😊')]); } },
+    { re: /شكرا|متشكر|ميرسي|thank/, go: function () { return Promise.resolve(['h', g('العفو يا معلم 😊', 'العفو يا ستي 😊')]); } },
     { re: /^(هاي|هلا|اهلا|السلام|hi|hello|hey|يا مرزوق|يا سعديه|مرزوق|سعديه)/, go: function () { return Promise.resolve(['h', 'أهلاً' + (nm() ? ' يا ' + nm() : '') + '! أنا ' + me() + '. ' + g('اسألني', 'اسأليني') + ' عن رصيدك، طلباتك، حضورك أو تأخيرك 😊']); } },
     { re: /انت مين|انتي مين|اسمك|who are you|your name/, go: function () { return Promise.resolve(['h', 'أنا ' + me() + '، ' + g('صاحبك', 'صاحبتك') + ' في البورتال 😊']); } }
   ];
@@ -478,7 +490,9 @@
     img = document.createElement('img'); img.alt = ''; img.draggable = false;
     cup = document.createElement('div'); cup.className = 'cup'; cup.hidden = true;
     cup.innerHTML = '<svg viewBox="0 0 40 46" aria-hidden="true"><path class="st" d="M14 12c-3-4 3-6 0-10" stroke="#b8b2a6" stroke-width="2" fill="none" stroke-linecap="round"/><path class="st" d="M22 12c-3-4 3-6 0-10" stroke="#b8b2a6" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M6 16h26l-3 26q-10 4-20 0z" fill="#fbf7ef" stroke="#d9cfbf" stroke-width="1.4"/><path d="M7 22h24l-1 9H8z" fill="#d97a52"/><path d="M32 20c8 0 8 12-1 12" fill="none" stroke="#d9cfbf" stroke-width="3"/><text x="19" y="29" font-size="6" text-anchor="middle" fill="#fff" font-family="Georgia,serif">Change</text></svg>';
-    bd.append(img, cup); el.append(bd);
+    fl = document.createElement('div'); fl.className = 'fl';
+    legL = document.createElement('div'); legL.className = 'lg l'; legR = document.createElement('div'); legR.className = 'lg r';
+    fl.append(legL, legR, img); bd.append(fl, cup); el.append(bd);
     tea = document.createElement('div'); tea.className = 'cup'; tea.hidden = true;
     tea.innerHTML = '<svg viewBox="0 0 40 46" aria-hidden="true"><path class="st" d="M15 12c-3-4 3-6 0-10" stroke="#b8b2a6" stroke-width="2" fill="none" stroke-linecap="round"/><path class="st" d="M23 12c-3-4 3-6 0-10" stroke="#b8b2a6" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 15h22l-3 27q-8 3-16 0z" fill="rgba(255,255,255,.55)" stroke="#c9c2b6" stroke-width="1.4"/><path d="M10.5 22h19l-2.4 19q-7 2.6-14.2 0z" fill="#b4612a" opacity=".9"/><path d="M12 24h6" stroke="#e7a36d" stroke-width="1.6" stroke-linecap="round"/></svg>';
     notes = document.createElement('div'); notes.className = 'notes'; notes.hidden = true; notes.innerHTML = '<span>♪</span><span>♫</span><span>♪</span>';
@@ -521,7 +535,7 @@
     if (hr >= 12) L.push(['tea']);
     if (hr >= 16) L.push(['h', 'قربنا نروّح… ' + g('متنساش تسجل', 'متنسيش تسجلي') + ' انصراف 😉']);
     var night = hr >= 20 || hr < 6;
-    if (weekend()) { var W = ['أيوه الأجازة بقى أخيراً… هريّح ضهري 😌', 'ويك إند حلو 🌴 مفيش شغل النهارده', 'بتمشى شوية وبفك 🚶']; return say('t', W[Math.floor(Math.random() * W.length)], 5000); }
+    if (weekend()) { var W = ['أيوه الأجازة بقى أخيراً… هريّح ضهري 😌', 'ويك إند حلو 🌴 بس أنا موجود لو احتجت حاجة', 'بتمشى شوية وبفك 🚶']; return say('t', W[Math.floor(Math.random() * W.length)], 5000); }
     if (night) { L = [['yawn'], ['yawn'], ['yawn'], ['hum']]; }
     else { L.push(['hum']); L.push(['hum']); L.push(['t', '']); if (hr < 12) { L.push(['perk']); L.push(['perk']); } }
     var x = L[Math.floor(Math.random() * L.length)];
@@ -573,17 +587,39 @@
   function weekend() { var d = new Date().getDay(); return d === 5 || d === 6; }
   function stroll(on) {
     clearInterval(strollT); strollT = null;
-    if (!on || !el) { if (el) { el.classList.remove('walk'); img.style.transform = ''; } return; }
+    if (!on || !el) { if (el) { el.classList.remove('walk'); (fl || img).style.transform = ''; } return; }
     strollT = setInterval(function () {
-      if (!el || el.hidden || busy || keepBub || dragging || sitting || document.activeElement === inp) { el.classList.remove('walk'); img.style.transform = ''; return; }
+      if (!el || el.hidden || busy || keepBub || dragging || sitting || document.activeElement === inp) { el.classList.remove('walk'); el._face = null; return; }
       var maxX = innerWidth - el.offsetWidth - 4;
       var x = el._x + sdir * 1.4;
       if (x <= 4 || x >= maxX) { sdir = -sdir; x = clamp(x, 4, maxX); }
-      if (!el.classList.contains('walk')) { el.classList.add('walk'); face('t'); }
-      img.style.transform = sdir > 0 ? 'scaleX(-1)' : '';
+      if (!el.classList.contains('walk')) el.classList.add('walk');
+      var want = sdir > 0 ? 'n' : 't'; if (el._face !== want) { el._face = want; face(want); }
       move(x, el._y);
     }, 40);
   }
+  var wanderT = null;
+  function wander() {
+    clearTimeout(wanderT);
+    wanderT = setTimeout(function () {
+      wander();
+      if (!el || el.hidden || weekend() || busy || keepBub || dragging || sitting || strollT || document.activeElement === inp || !bub.hidden) return;
+      var home = el._x, maxX = innerWidth - el.offsetWidth - 4, span = Math.min(260, innerWidth * 0.35);
+      var target = clamp(home + (Math.random() < 0.5 ? -1 : 1) * (80 + Math.random() * span), 4, maxX), leg = 0;
+      var go = function (to, done) {
+        var dir = to > el._x ? 1 : -1;
+        el.classList.add('walk'); face(dir > 0 ? 'n' : 't');
+        var t = setInterval(function () {
+          if (!el || dragging || busy || keepBub) { clearInterval(t); el.classList.remove('walk'); (fl || img).style.transform = ''; face('n'); return; }
+          var x = el._x + dir * 1.3;
+          if ((dir > 0 && x >= to) || (dir < 0 && x <= to)) { clearInterval(t); move(to, el._y); el.classList.remove('walk'); (fl || img).style.transform = ''; face('n'); done && done(); return; }
+          move(x, el._y);
+        }, 40);
+      };
+      go(target, function () { setTimeout(function () { if (!dragging) go(home); }, 2500 + Math.random() * 3000); });
+    }, 45000 + Math.random() * 60000);
+  }
+  wander();
   window.chgMood = say;
   if (window.__chgLast) { try { window.chgChatOn(window.__chgLast); } catch (e) {} }
 })();
