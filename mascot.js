@@ -1,4 +1,4 @@
-/* Change mascot v5 - the character that lives in the portal (loaded by the portal page). */
+/* Change mascot v6 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
 (function () { var st = document.createElement("style"); st.textContent = "\n#cb-btn{display:none!important}\n#mc{position:fixed;left:0;top:0;width:118px;z-index:9989;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}\n#mc[hidden],#mq[hidden],#mcb[hidden]{display:none!important}\n#mc.drag{cursor:grabbing}\n#mc .bd{position:relative;transform-origin:50% 100%;animation:mcb 3.2s ease-in-out infinite}\n#mc.drag .bd{animation:none;transform:scale(1.06) rotate(-3deg)}\n#mc img{width:100%;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.14));pointer-events:none;-webkit-user-drag:none}\n#mc.jump .bd{animation:mcj .45s ease-in-out 3}\n#mc.huh .bd{animation:mch .5s ease-in-out 2}\n@keyframes mcb{50%{transform:scale(1.012,1.028)}}\n@keyframes mcj{50%{transform:translateY(-18px)}}\n@keyframes mch{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}\n#mc .cup{position:absolute;width:30%;left:4%;top:60%;pointer-events:none}\n#mc .cup[hidden]{display:none}\n#mc .cup .st{animation:mcs 1.8s ease-in-out infinite}#mc .cup .st+.st{animation-delay:.6s}\n@keyframes mcs{0%{opacity:0;transform:translateY(4px)}50%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}\n#mq{position:fixed;left:0;top:0;width:min(250px,80vw);display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);direction:rtl}\n#mq input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16px var(--f);color:var(--ink);padding:6px 2px;unicode-bidi:plaintext}\n#mq button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center}\n#mcb{position:fixed;left:0;top:0;max-width:min(270px,82vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 13px;font:14px/1.6 var(--f);z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);}\n#mcb{display:flex;gap:6px;align-items:flex-start}\n#mcb .tx{flex:1;white-space:pre-line;unicode-bidi:plaintext;text-align:start}\n#mcb .x{flex:none;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}\n#mc .notes{position:absolute;top:-4%;right:2%;font-size:20px;color:#8a6a50;pointer-events:none}\n#mc .notes[hidden]{display:none}\n#mc .notes span{position:absolute;opacity:0;animation:mcn 2.4s ease-out infinite}\n#mc .notes span:nth-child(2){animation-delay:.8s;right:14px}#mc .notes span:nth-child(3){animation-delay:1.6s;right:-6px}\n@keyframes mcn{0%{opacity:0;transform:translateY(10px) rotate(-10deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(12deg)}}\n#mc.hum .bd{animation:mcm 1.2s ease-in-out infinite}\n@keyframes mcm{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}\n#mc.morning .bd{animation:mcp 1.5s ease-in-out infinite}\n@keyframes mcp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.01,1.02)}}\n#mc.night .bd{animation-duration:5.5s}\n#mc.walk .bd{animation:mcw .5s ease-in-out infinite}\n@keyframes mcw{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}\n#mc.yawn .bd{animation:mcy 2.4s ease-in-out 1}\n@keyframes mcy{0%{transform:none}35%{transform:scale(1.04,1.09) rotate(-2deg)}65%{transform:scale(1.03,1.07) rotate(2deg)}100%{transform:none}}\n"; (document.head || document.documentElement).appendChild(st); })();
 
 (function () {
@@ -9,6 +9,7 @@
   function f() { return pre === ''; }
   function g(m, fe) { return f() ? fe : m; }
   function nm() { return (info && info.name) || ''; }
+  function me() { return f() ? 'سعدية' : 'مرزوق'; }
   function tok() { return (rec && rec.token) || (typeof window.tok === 'string' ? window.tok : ''); }
   function preload() { Object.keys(M).forEach(function (k) { var i = new Image(); i.src = B + pre + M[k] + '.png'; }); var s = new Image(); s.onload = function () { hasSit = true; }; s.onerror = function () { hasSit = false; }; s.src = B + pre + 'sit.png'; }
   function face(k) { if (!img) return; if (k === 'sit') { sitting = true; img.src = B + pre + 'sit.png'; return; } sitting = false; img.src = B + pre + (M[k] || M.n) + '.png'; }
@@ -313,8 +314,8 @@
     { re: /اتعينت|تعييني|بدات|hire|joined/, go: function () { return Promise.resolve(rec.hire ? ['h', g('انت معانا من ', 'انتي معانا من ') + rec.hire + ' 🎉'] : null); } },
     { re: /وظيفتي|شغلتي|قسمي|منصبي|job|title|department/, go: function () { return Promise.resolve(rec.job ? ['h', g('انت ', 'انتي ') + rec.job + (rec.dept ? ' في ' + rec.dept : '')] : null); } },
     { re: /شكرا|متشكر|ميرسي|thank/, go: function () { return Promise.resolve(['h', g('العفو يا باشا 😊', 'العفو يا قمر 😊')]); } },
-    { re: /^(هاي|هلا|اهلا|السلام|hi|hello|hey)/, go: function () { return Promise.resolve(['h', 'أهلاً' + (nm() ? ' يا ' + nm() : '') + '! ' + g('اسألني', 'اسأليني') + ' عن رصيدك، طلباتك، حضورك أو تأخيرك 😊']); } },
-    { re: /انت مين|اسمك|who are you/, go: function () { return Promise.resolve(['h', 'أنا Change، صاحبك في البورتال 😊']); } }
+    { re: /^(هاي|هلا|اهلا|السلام|hi|hello|hey|يا مرزوق|يا سعديه|مرزوق|سعديه)/, go: function () { return Promise.resolve(['h', 'أهلاً' + (nm() ? ' يا ' + nm() : '') + '! أنا ' + me() + '. ' + g('اسألني', 'اسأليني') + ' عن رصيدك، طلباتك، حضورك أو تأخيرك 😊']); } },
+    { re: /انت مين|انتي مين|اسمك|who are you|your name/, go: function () { return Promise.resolve(['h', 'أنا ' + me() + '، ' + g('صاحبك', 'صاحبتك') + ' في البورتال 😊']); } }
   ];
   function confused() {
     huh();
@@ -345,7 +346,7 @@
   function build() {
     if (el) return;
     el = document.createElement('div'); el.id = 'mc'; el.hidden = true;
-    el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Change');
+    el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Change assistant');
     var bd = document.createElement('div'); bd.className = 'bd';
     img = document.createElement('img'); img.alt = ''; img.draggable = false;
     cup = document.createElement('div'); cup.className = 'cup'; cup.hidden = true;
@@ -415,9 +416,9 @@
       preload(); face('h'); place();
       inp.placeholder = g('اسألني… رصيدي كام؟', 'اسأليني… رصيدي كام؟');
       var hr = new Date().getHours(), n = nm() ? ' يا ' + nm() : '';
-      if (weekend()) { stroll(true); return say('h', 'أيوه الأجازة بقى أخيراً… هريّح ضهري 😌', 6500, 'jump'); }
-      if (hr >= 6 && hr < 12) { coffeeUntil = Date.now() + 3 * 60000; coffee(true); setTimeout(function () { if (rec && !keepBub && !busy) say('h', g('شربت قهوتك؟ ☕', 'شربتي قهوتك؟ ☕'), 6000, 'jump'); }, 90000); say('h', 'صباح الفل' + n + ' ☕ أنا بشرب قهوتي… ' + g('وانت؟', 'وانتي؟'), 6500, 'jump'); }
-      else if (hr < 17) say('h', 'أهلاً' + n + '! يومك عامل إيه؟ 👋', 5500, 'jump');
+      if (weekend()) { stroll(true); return say('h', 'أنا ' + me() + '… أيوه الأجازة بقى أخيراً، هريّح ضهري 😌', 6500, 'jump'); }
+      if (hr >= 6 && hr < 12) { coffeeUntil = Date.now() + 3 * 60000; coffee(true); setTimeout(function () { if (rec && !keepBub && !busy) say('h', g('شربت قهوتك؟ ☕', 'شربتي قهوتك؟ ☕'), 6000, 'jump'); }, 90000); say('h', 'صباح الفل' + n + ' ☕ أنا ' + me() + ' وبشرب قهوتي… ' + g('وانت؟', 'وانتي؟'), 6500, 'jump'); }
+      else if (hr < 17) say('h', 'أهلاً' + n + '! أنا ' + me() + '، يومك عامل إيه؟ 👋', 5500, 'jump');
       else if (hr >= 20 || hr < 6) say('h', 'مساء الفل' + n + ' 🌙 هاااه 🥱 ' + g('لسه صاحي؟', 'لسه صاحية؟'), 5500, 'yawn');
       else say('h', 'مساء الفل' + n + ' 👋', 5000, 'jump');
     }
