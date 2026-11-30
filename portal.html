@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Change Portal</title>
+<meta name="theme-color" content="#fafafa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Change">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#fafafa}#ld{display:grid;place-items:center;height:100%;font:15px -apple-system,Segoe UI,Arial,sans-serif;color:#777}</style>
+</head>
+<body>
+<div id="ld">Loading…</div>
+<script>
+/* Opens the portal straight from this phone's saved copy (instant), then saves the newest version for next time. */
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
+  var HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+    '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Change">' +
+    '<script src="shim.js?v=1"><\/script><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer><\/script>';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function boot(html) { if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { boot(html); }); return; } var i = html.indexOf('<head>'); html = i >= 0 ? html.slice(0, i + 6) + HEAD + html.slice(i + 6) : HEAD + html; document.open(); document.write(html); document.close(); }
+  function fresh() { return fetch(EXEC + '?raw=1', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { if (t.indexOf('<html') < 0) throw new Error('bad page'); return t; }); }
+  var saved = get('p_html');
+  if (saved) { boot(saved); fresh().then(function (t) { if (t !== saved) put('p_html', t); }).catch(function () {}); }
+  else fresh().then(function (t) { put('p_html', t); boot(t); }).catch(function () { document.getElementById('ld').textContent = 'No connection. Check your internet and open the app again.'; });
+})();
+</script>
+</body>
+</html>
