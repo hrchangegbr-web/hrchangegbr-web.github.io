@@ -1,0 +1,63 @@
+/* Change portal — runs the portal page directly on this site (no Google frame).
+   Every portal action goes straight to the portal server; screens that only show data open instantly
+   from this phone's last copy and refresh themselves a moment later. */
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
+  var READ = /^portal(MyRequests|Inbox|Timeline|ClockStatus|Employees|Me|CanView|HRData|HRPage|CanHR|ReqTargets|Apps|PayMonths|PayBlock|Daily|Profile|ComplaintsMine|ComplaintsAll|Attendance|Resume|ViewAtt|ViewAs|DayTypes)$/;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function clearCache() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('gc_') === 0) localStorage.removeItem(k); }); } catch (e) {} }
+  function runner(ok, fail) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+        if (name === 'withFailureHandler') return function (f) { return runner(ok, f); };
+        if (name === 'withUserObject') return function () { return runner(ok, fail); };
+        return function () {
+          var args = [].slice.call(arguments), read = READ.test(String(name)), key = 'gc_' + String(name) + '_' + JSON.stringify(args), sent = null;
+          if (read) { var c = ls(key); if (c !== null) { sent = c; setTimeout(function () { try { ok && ok(JSON.parse(c)); } catch (e) {} }, 0); } }
+          fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'call', fn: String(name), args: args }) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (!d.ok) { if (read) ls(key, null); if (fail && (sent === null || /session|sign in/i.test(d.err || ''))) fail(new Error(d.err || 'Something went wrong.')); return; }
+              var s = JSON.stringify(d.r === undefined ? null : d.r);
+              if (read) { if (s.length < 900000) ls(key, s); }
+              if (s !== sent && ok) ok(d.r);
+            })
+            .catch(function (e) { if (sent === null && fail) fail(new Error('No connection. Check your internet and try again.')); });
+        };
+      }
+    });
+  }
+  window.google = { script: { run: runner(null, null), host: { close: function () {} } } };
+
+  /* sign-in key and phone notifications (the portal page sends these as messages) */
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OS) {
+    await OS.init({ appId: 'c42c835b-0cae-4106-a00c-19e0771f779e', safari_web_id: 'web.onesignal.auto.162dc776-ab2c-42c2-8206-1135116280d4', serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' } });
+  });
+  var linked = null;
+  function bar(on) { var b = document.getElementById('chg-nb'); if (b) b.style.display = on ? 'flex' : 'none'; }
+  function pushLink(pid) {
+    if (linked === pid) return; linked = pid;
+    OneSignalDeferred.push(async function (OS) {
+      try {
+        if (pid) { await OS.login(pid); if (!OS.Notifications.permission && OS.Notifications.isPushSupported() && !ls('nbSkip')) bar(true); }
+        else { await OS.logout(); bar(false); }
+      } catch (e) {}
+    });
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) return;
+    var d = e.data || {};
+    if (d.change === 'rem' && !d.k) clearCache();
+    if (d.change === 'push') pushLink(d.pid || '');
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div'); b.id = 'chg-nb';
+    b.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;z-index:99999;direction:rtl;font:14px -apple-system,Segoe UI,Arial,sans-serif');
+    b.innerHTML = '<span style="flex:1">فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button style="border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:#000">تفعيل</button><button style="border:0;border-radius:10px;padding:8px 12px;background:transparent;color:#bbb">بعدين</button>';
+    b.children[1].onclick = function () { bar(false); OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); } catch (e) {} }); };
+    b.children[2].onclick = function () { bar(false); ls('nbSkip', '1'); };
+    document.body.appendChild(b);
+  });
+})();
