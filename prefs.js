@@ -132,7 +132,7 @@
     'Employee': 'الموظف', 'Type': 'النوع', 'Date': 'التاريخ', 'Days': 'الأيام', 'Status': 'الحالة', 'Decision / reason': 'القرار / السبب',
     'Pay details': 'تفاصيل المرتب', 'Month': 'الشهر', 'Permissions': 'الأذونات', 'Day': 'اليوم', 'Notes': 'ملاحظات',
     'Attendance Statement': 'كشف الحضور', 'Loading your attendance…': 'جاري تحميل الحضور…', 'Day type': 'نوع اليوم', 'Leave / permission': 'أجازة / إذن',
-    'Hours': 'الساعات', 'Fingerprint OT': 'أوفر تايم البصمة', 'Clockify OT': 'أوفر تايم Clockify', 'Fri/Sat OT': 'أوفر تايم جمعة/سبت',
+    'Hours': 'الساعات', 'Fingerprint OT': 'أوفر تايم البصمة', 'Jibble OT': 'أوفر تايم Jibble', 'Clockify OT': 'أوفر تايم Jibble', 'Fri/Sat OT': 'أوفر تايم جمعة/سبت',
     'Late (min)': 'تأخير (دقيقة)', 'Early leave (min)': 'انصراف بدري (دقيقة)', 'Grace left (min)': 'السماح الباقي (دقيقة)', 'Deduction (days)': 'خصم (أيام)',
     'Management Deductions': 'خصومات الإدارة', 'Complaints to HR': 'شكاوى لـ HR', '+ New complaint': '+ شكوى جديدة',
     'Your complaint was sent to HR. You will see their reply here.': 'شكوتك وصلت لـ HR، وهتلاقي ردهم هنا.',
