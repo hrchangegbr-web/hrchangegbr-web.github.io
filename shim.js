@@ -36,7 +36,18 @@
     await OS.init({ appId: 'c42c835b-0cae-4106-a00c-19e0771f779e', safari_web_id: 'web.onesignal.auto.162dc776-ab2c-42c2-8206-1135116280d4', serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' } });
   });
   var linked = null;
-  function bar(on) { var b = document.getElementById('chg-nb'); if (b) b.style.display = on ? 'flex' : 'none'; }
+  function bar(on) {
+    var b = document.getElementById('chg-nb');
+    if (!b && on && document.body) {
+      b = document.createElement('div'); b.id = 'chg-nb';
+      b.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;z-index:99999;direction:rtl;font:14px -apple-system,Segoe UI,Arial,sans-serif');
+      b.innerHTML = '<span style="flex:1">فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button style="border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:#000">تفعيل</button><button style="border:0;border-radius:10px;padding:8px 12px;background:transparent;color:#bbb">بعدين</button>';
+      b.children[1].onclick = function () { bar(false); OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); } catch (e) {} }); };
+      b.children[2].onclick = function () { bar(false); ls('nbSkip', '1'); };
+      document.body.appendChild(b);
+    }
+    if (b) b.style.display = on ? 'flex' : 'none';
+  }
   function pushLink(pid) {
     if (linked === pid) return; linked = pid;
     OneSignalDeferred.push(async function (OS) {
@@ -47,17 +58,11 @@
     });
   }
   window.addEventListener('message', function (e) {
-    if (e.origin !== location.origin) return;
+    var o = String(e.origin || '');
+    if (o !== location.origin && !/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(o)) return;
     var d = e.data || {};
-    if (d.change === 'rem' && !d.k) clearCache();
+    if (d.change === 'rem') { if (d.k) ls('chg_rem', d.k); else { if (o !== location.origin) ls('chg_rem', null); clearCache(); } }
+    if (d.change === 'getrem' && e.source && o !== location.origin) { try { e.source.postMessage({ change: 'rem', k: ls('chg_rem') || '' }, o); } catch (x) {} }
     if (d.change === 'push') pushLink(d.pid || '');
-  });
-  document.addEventListener('DOMContentLoaded', function () {
-    var b = document.createElement('div'); b.id = 'chg-nb';
-    b.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;z-index:99999;direction:rtl;font:14px -apple-system,Segoe UI,Arial,sans-serif');
-    b.innerHTML = '<span style="flex:1">فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button style="border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:#000">تفعيل</button><button style="border:0;border-radius:10px;padding:8px 12px;background:transparent;color:#bbb">بعدين</button>';
-    b.children[1].onclick = function () { bar(false); OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); } catch (e) {} }); };
-    b.children[2].onclick = function () { bar(false); ls('nbSkip', '1'); };
-    document.body.appendChild(b);
   });
 })();
