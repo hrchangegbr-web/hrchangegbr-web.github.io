@@ -1,4 +1,4 @@
-/* Change mascot v13 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
+/* Change mascot v14 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
 (function () { var st = document.createElement("style"); st.textContent = "#mcb{max-width:min(330px,88vw)!important}#mcb .tx{max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain}#mcb .tx .uq{display:block;width:fit-content;max-width:88%;margin:10px 0 4px auto;padding:3px 10px;border-radius:12px;background:var(--line);font-size:13px}#mcb .tx .uq:first-child{margin-top:0}#mcb .tx .ua{display:block}\n#cb-btn{display:none!important}\n#mc{position:fixed;left:0;top:0;width:118px;z-index:9989;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}\n#mc[hidden],#mq[hidden],#mcb[hidden]{display:none!important}\n#mc.drag{cursor:grabbing}\n#mc .bd{position:relative;transform-origin:50% 100%;animation:mcb 3.2s ease-in-out infinite}\n#mc.drag .bd{animation:none;transform:scale(1.06) rotate(-3deg)}\n#mc img{width:100%;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.14));pointer-events:none;-webkit-user-drag:none}\n#mc.jump .bd{animation:mcj .45s ease-in-out 3}\n#mc.huh .bd{animation:mch .5s ease-in-out 2}\n@keyframes mcb{50%{transform:scale(1.012,1.028)}}\n@keyframes mcj{50%{transform:translateY(-18px)}}\n@keyframes mch{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}\n#mc .cup{position:absolute;width:30%;left:4%;top:60%;pointer-events:none}\n#mc .cup[hidden]{display:none}\n#mc .cup .st{animation:mcs 1.8s ease-in-out infinite}#mc .cup .st+.st{animation-delay:.6s}\n@keyframes mcs{0%{opacity:0;transform:translateY(4px)}50%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}\n#mq{position:fixed;left:0;top:0;width:min(250px,80vw);display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);direction:rtl}\n#mq input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16px var(--f);color:var(--ink);padding:6px 2px;unicode-bidi:plaintext}\n#mq button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center}\n#mcb{position:fixed;left:0;top:0;max-width:min(270px,82vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 13px;font:14px/1.6 var(--f);z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);}\n#mcb{display:flex;gap:6px;align-items:flex-start}\n#mcb .tx{flex:1;white-space:pre-line;unicode-bidi:plaintext;text-align:start}\n#mcb .x{flex:none;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}\n#mc .notes{position:absolute;top:-4%;right:2%;font-size:20px;color:#8a6a50;pointer-events:none}\n#mc .notes[hidden]{display:none}\n#mc .notes span{position:absolute;opacity:0;animation:mcn 2.4s ease-out infinite}\n#mc .notes span:nth-child(2){animation-delay:.8s;right:14px}#mc .notes span:nth-child(3){animation-delay:1.6s;right:-6px}\n@keyframes mcn{0%{opacity:0;transform:translateY(10px) rotate(-10deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(12deg)}}\n#mc.hum .bd{animation:mcm 1.2s ease-in-out infinite}\n@keyframes mcm{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}\n#mc.morning .bd{animation:mcp 1.5s ease-in-out infinite}\n@keyframes mcp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.01,1.02)}}\n#mc.night .bd{animation-duration:5.5s}\n#mc.walk .bd{animation:mcw .5s ease-in-out infinite}#mc .fl{position:relative}#mc .fl>img{position:relative;z-index:1}#mc .lg{position:absolute;inset:0;z-index:0;background-size:100% 100%;background-repeat:no-repeat;display:none;pointer-events:none}#mc.walk:not(.sit) .lg{display:block}#mc.walk:not(.sit) .fl>img{clip-path:inset(0 0 calc(100% - var(--hip,80%)) 0)}#mc .lg.l{clip-path:polygon(0 calc(var(--hip,80%) - 3%),var(--mid,50%) calc(var(--hip,80%) - 3%),var(--mid,50%) 100%,0 100%);transform-origin:calc(var(--mid,50%) - 11%) var(--hip,80%)}#mc .lg.r{clip-path:polygon(var(--mid,50%) calc(var(--hip,80%) - 3%),100% calc(var(--hip,80%) - 3%),100% 100%,var(--mid,50%) 100%);transform-origin:calc(var(--mid,50%) + 11%) var(--hip,80%)}#mc.walk .lg.l{animation:mcl .5s ease-in-out infinite}#mc.walk .lg.r{animation:mcl .5s ease-in-out infinite;animation-delay:-.25s}@keyframes mcl{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}\n@keyframes mcw{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}\n#mc.yawn .bd{animation:mcy 2.4s ease-in-out 1}\n@keyframes mcy{0%{transform:none}35%{transform:scale(1.04,1.09) rotate(-2deg)}65%{transform:scale(1.03,1.07) rotate(2deg)}100%{transform:none}}\n"; (document.head || document.documentElement).appendChild(st); })();
 
 (function () {
@@ -217,7 +217,7 @@
 
   var INTENTS = [
     { re: /(انا )?اسمي (ايه|اي)|انا مين|تعرفني|تعرفيني|عارفني|عارفاني|دلعني|دلعيني|what.s my name/, go: function () { return Promise.resolve(['h', f() ? 'عارفاكي طبعاً يا ستي 😄 إنتي ' + nick() : 'عارفك طبعاً 😎 إنت ' + arName() + ' يا كبير']); } },
-    { re: /(لخص|لخصلي|ملخص|summar|الصفحه دي|الصفحه المفتوحه|الصفحه اللي قدامي|ايه اللي في الصفحه|الصفحه فيها ايه)/, go: function () { var x = curSec(); return Promise.resolve(x ? ['d', summarize(x)] : ['d', 'مش شايف صفحة مفتوحة قدامك 🤔 ' + g('افتح', 'افتحي') + ' صفحة وأنا ألخصهالك']); } },
+    { re: /(لخص|لخصلي|ملخص|summar|الصفحه دي|الصفحه المفتوحه|الصفحه اللي قدامي|ايه اللي في الصفحه|الصفحه فيها ايه)/, go: function (t) { if (/(حضور|مرتب|قبض|طلبات|اجاز|رصيد|شكاو|بياناتي|تضخم|داشبورد|dashboard|موظفين|التيم|عقد)/.test(t) && !/(الصفحه دي|اللي قدامي|المفتوحه)/.test(t)) return Promise.resolve(null); var x = curSec(); return Promise.resolve(x ? ['d', summarize(x)] : ['d', 'مش شايف صفحة مفتوحة قدامك 🤔 ' + g('افتح', 'افتحي') + ' صفحة وأنا ألخصهالك']); } },
     { test: function (t) { return /(البيت|home)/.test(t) && /(اوفر ?تايم|اضافي|overtime|بليل|بالليل|اكمل|اشتغل|بعد الشغل)/.test(t); }, go: function () { return Promise.resolve(['d', g('لو هتكمل شغل من البيت:\n• افتح البورتال ودوس 🏠 Overtime from home (تحت Clock in/out)\n• أول ما تخلص دوس ⏹ Stop overtime\nالوقت بيتحسب أوفر تايم أوتوماتيك (×1.5، والجمعة والسبت ×2) من غير موافقة، وهيظهر في Pay details 💪', 'لو هتكملي شغل من البيت:\n• افتحي البورتال ودوسي 🏠 Overtime from home (تحت Clock in/out)\n• أول ما تخلصي دوسي ⏹ Stop overtime\nالوقت بيتحسب أوفر تايم أوتوماتيك (×1.5، والجمعة والسبت ×2) من غير موافقة، وهيظهر في Pay details 💪')]); } },
     { test: function (t) { return /(مين|حد|فيه حد|في حد|who|مين اللي|ايه اللي)/.test(t) && /(اجاز|اذن|ريموت|من البيت|مامور|غايب|مش جاي|مش موجود|off|leave|remote|permission|mission|absent)/.test(t) || /(اجازات|اذونات|الريموت).*(النهارده|انهارده|بكره|امبارح|الاسبوع|يوم|السبت|الحد|الاحد|الاتنين|التلات|الاربع|الخميس)/.test(t); }, go: function (t) { return whoOff(t); } },
     { re: /(عامل|عامله|عاملين) ايه|ازيك|ازايك|اخبارك|ايه اخبارك|how are you|you ok/, go: function () { return Promise.resolve(['h', g('أنا زي الفل 😄 انت طمني عنك؟', 'أنا زي الفل 😄 انتي طمنيني عنك؟')]); } },
@@ -342,9 +342,67 @@
     say('s', 'هاه؟ 🤔 ' + g('مش فاهمك', 'مش فاهماكي') + '…\n' + g('جرّب', 'جرّبي') + ' تسأل' + g('', 'ي') + ' مثلاً:\n• رصيدي كام؟\n• آخر طلب ليا؟\n• اتأخرت كام مرة؟\n• سجلت حضور النهارده؟', 9000, 'huh', true);
   }
   function local(t) { var it = INTENTS.filter(function (x) { return x.test ? x.test(t) : x.re.test(t); })[0]; return it ? it.go(t) : Promise.resolve(null); }
+  /* ---------- every portal page this person is allowed to see, read in the background (only column names ever leave the phone) ---------- */
+  var VT = null, VTat = 0, VTp = null;
+  var NAMES = {
+    v_pay: { month: 'Month', frm: 'From', to: 'To', base: 'Base salary', raise_: 'Raise', raiseWhy: 'Raise reason', salary: 'Salary incl. raises', payable: 'Payable salary', otH: 'Overtime hours', ot: 'Overtime amount', dedTxt: 'Deduction reason', ded: 'Deduction amount', adv: 'Advance', net: 'Net salary', out: 'Final payout' },
+    v_att: { d: 'Date', day: 'Day', type: 'Day type', inn: 'Clock in', out: 'Clock out', late: 'Late (min)', left: 'Early leave (min)', leave: 'Leave / permission' },
+    v_tl: { d: 'Date', n: 'Employee', t: 'Type', t1: 'From time', t2: 'To time' },
+    v_req: { type: 'Type', from: 'From', to: 'To', st: 'Status', t1: 'From time', t2: 'To time', days: 'Days' },
+    v_inbox: { sub: 'Employee', type: 'Type', from: 'From', to: 'To', t1: 'From time', t2: 'To time', days: 'Days', st: 'Status', note: 'Note' },
+    v_raise: { m: 'Month', from: 'Salary before', to: 'Salary after' },
+    v_balance: { an: 'Annual left', ca: 'Casual left', anEarned: 'Annual earned', caEarned: 'Casual earned', anYear: 'Annual per year', caYear: 'Casual per year', probEnd: 'Probation ends' }
+  };
+  var TAR = { v_pay: 'تفاصيل المرتب', v_att: 'كشف الحضور (الشهر ده)', v_req: 'طلباتي', v_tl: 'أجازات الموظفين الشهر ده', v_cmp: 'شكاويك لـ HR', v_prof: 'بياناتك', v_raise: 'تاريخ مرتبك', v_inbox: 'الطلبات اللي مستنية موافقتك', v_balance: 'رصيد الأجازات', v_hrf_inflation: 'التضخم (تاب inflation and pay)', v_hrf_pay_benchmarks: 'الحد الأدنى للأجور والمقارنات (تاب inflation and pay)' };
+  function arT(id, title) { return TAR[id] || (/^v_hr_/.test(id) ? 'داشبورد HR · ' + id.slice(5).replace(/_/g, ' ') : title); }
+  var SKIPK = { key: 1, open: 1, final: 1, token: 1, id: 1, linked: 1, flag: 1, waiting: 1, alt: 1, url: 1 };
+  function cell(v) { return v == null ? '' : (typeof v === 'object' ? '' : String(v)); }
+  function fromObjs(id, title, arr) {
+    arr = (arr || []).filter(function (o) { return o && typeof o === 'object'; });
+    var nm = NAMES[id] || {}, keys = [];
+    arr.forEach(function (o) { Object.keys(o).forEach(function (k) { if (!SKIPK[k] && keys.indexOf(k) < 0 && (o[k] == null || typeof o[k] !== 'object')) keys.push(k); }); });
+    return { id: id, title: title, ar: arT(id, title), cols: keys.map(function (k) { return nm[k] || k; }), rows: arr.map(function (o) { return keys.map(function (k) { return cell(o[k]); }); }) };
+  }
+  function fromGrid(id, title, g) {
+    g = (g || []).filter(function (r) { return Array.isArray(r) && r.some(function (v) { return v !== '' && v != null; }); });
+    if (!g.length) return null;
+    var h = g[0].map(function (v, i) { return String(v || '').trim() || ('col ' + (i + 1)); });
+    return { id: id, title: title, ar: arT(id, title), cols: h, rows: g.slice(1).map(function (r) { return r.map(cell); }) };
+  }
+  function vtables() {
+    if (VT && Date.now() - VTat < 300000) return Promise.resolve(VT);
+    if (VTp) return VTp;
+    var P = ((rec && rec.pay) || []).filter(function (p) { return p && p.key; }), lastKey = (P[P.length - 1] || {}).key;
+    var now = new Date(), mk = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+    var safe = function (pr) { return pr.then(function (x) { return x; }, function () { return null; }); };
+    var jobs = [
+      Promise.resolve(fromObjs('v_pay', 'Pay details (every month)', P)),
+      Promise.resolve(fromObjs('v_balance', 'Leave balance', rec && rec.bal ? [rec.bal] : [])),
+      lastKey ? safe(call('portalAttendance', [tok(), lastKey]).then(function (a) { return fromObjs('v_att', 'Attendance statement (this month)', (a && a.rows) || []); })) : null,
+      safe(call('portalMyRequests', [tok()]).then(function (r) { return fromObjs('v_req', 'My requests', Array.isArray(r) ? r : ((r && r.items) || [])); })),
+      safe(call('portalTimeline', [tok(), mk]).then(function (r) { return fromObjs('v_tl', 'Employees leaves this month (approved leaves, permissions, remote, missions)', (r && r.items) || []); })),
+      safe(call('portalComplaintsMine', [tok()]).then(function (r) { return fromObjs('v_cmp', 'My complaints to HR', Array.isArray(r) ? r : ((r && r.items) || [])); })),
+      safe(call('portalProfile', [tok(), '']).then(function (p) { p = typeof p === 'string' ? JSON.parse(p) : p; if (!p) return null; var one = {}; Object.keys(p).forEach(function (k) { if (p[k] == null || typeof p[k] !== 'object') one[k] = p[k]; }); if (p.renew) { one.renew_date = p.renew.date; one.renew_days_left = p.renew.days; } return [fromObjs('v_prof', 'My details (profile, hiring date, contract renewal)', [one]), fromObjs('v_raise', 'My salary history (raises)', p.raises || [])]; })),
+      safe(call('portalInbox', [tok()]).then(function (d) { return d && d.role ? fromObjs('v_inbox', 'Requests waiting for my approval (team requests)', d.rows || []) : null; }))
+    ];
+    if (info && info.adm) jobs.push(safe(call('portalHRData', [tok(), false]).then(function (d) {
+      d = typeof d === 'string' ? JSON.parse(d) : d; var out = [];
+      Object.keys((d && d.sources) || {}).forEach(function (k) { var t = fromGrid('v_hr_' + k, 'HR dashboard · ' + k.replace(/_/g, ' '), (d.sources[k] || {}).values); if (t) out.push(t); });
+      Object.keys((d && d.files) || {}).forEach(function (k) { if (Array.isArray(d.files[k])) out.push(fromObjs('v_hrf_' + k, 'HR dashboard · ' + k.replace(/_/g, ' ') + (k === 'inflation' ? ' (inflation and pay tab: monthly inflation %)' : k === 'pay_benchmarks' ? ' (inflation and pay tab: minimum wage, benchmarks)' : ''), d.files[k])); });
+      return out;
+    })));
+    VTp = Promise.all(jobs.map(function (j) { return j || Promise.resolve(null); })).then(function (L) {
+      var out = []; L.forEach(function (x) { (Array.isArray(x) ? x : [x]).forEach(function (t) { if (t && t.cols && t.cols.length) out.push(t); }); });
+      VT = out; VTat = Date.now(); VTp = null; return out;
+    }, function () { VTp = null; return VT || []; });
+    return VTp;
+  }
   function smart(q) {   // only the question text goes out; the numbers are read here / on the server
     var hist = thread.slice(0, -1).slice(-4).map(function (m) { return m.q; });
-    return call('portalAsk', [tok(), q, hist, pageSchema()]).then(function (r) {
+    return vtables().then(function (V) {
+      var sch = pageSchema().concat((V || []).map(function (t) { return { id: t.id, title: t.title, cols: t.cols.slice(0, 18) }; }));
+      return call('portalAsk', [tok(), q, hist, sch]);
+    }).then(function (r) {
       if (!r) return null;
       if (r.page) return runPage(r.page);
       if (r.canon) return local(norm(r.canon));
@@ -357,7 +415,7 @@
     var self = /(مرتبي|راتبي|رصيدي|خصوماتي|طلبي|طلباتي|سلفتي|اجازتي|ليا|عندي|بتاعي|بتاعتي|قبضت|اتخصملي|اتاخرت|غبت|زدت|اتزودت|بصمت|my |\bi\b|ازاي|ازى|امتي)/.test(t);
     if (info && info.on && data && !self && !(/مين/.test(t) && /(اجاز|اذن|ريموت|مامور)/.test(t) && !/(طلب|مستني|pending)/.test(t))) return smart(q).then(function (r) { return r || local(t); }, function () { return local(t); });   // maybe about someone else: let the server decide (and refuse if not allowed)
     var words = t.trim().split(/\s+/).filter(String).length;
-    var fixedLine = /^(عامل|عامله|عاملين) ايه|^ازيك|^انت مين|^انتي مين|^اسمي ايه|^انا اسمي ايه|لخص|الصفحه دي/.test(t.trim());
+    var fixedLine = /^(عامل|عامله|عاملين) ايه|^ازيك|^انت مين|^انتي مين|^اسمي ايه|^انا اسمي ايه|الصفحه دي/.test(t.trim());
     if (info && info.on && words >= 4 && !data && !fixedLine) return smart(q).then(function (r) { return r || local(t); }, function () { return local(t); });   // real conversation: let the smart brain read the whole sentence
     return local(t).then(function (r) {
       if (r || !(info && info.on)) return r;
@@ -421,9 +479,9 @@
     return best;
   }
   function nameCol(T) { var i = -1; T.cols.forEach(function (c, k) { if (i < 0 && /employee|name|الاسم|الموظف/i.test(c)) i = k; }); return i < 0 ? 0 : i; }
-  function summarize(x) {
-    var T = tableOf(x), out = ['📄 ' + ttl(x)];
-    [].slice.call(x.querySelectorAll('.hintr,.note,small')).map(function (e) { return e.offsetParent !== null ? e.textContent.replace(/\s+/g, ' ').trim() : ''; })
+  function summarize(x, VTb) {
+    var T = VTb ? VTb : tableOf(x), out = ['📄 ' + (VTb ? (VTb.ar || VTb.title) : ttl(x))];
+    if (!VTb) [].slice.call(x.querySelectorAll('.hintr,.note,small')).map(function (e) { return e.offsetParent !== null ? e.textContent.replace(/\s+/g, ' ').trim() : ''; })
       .filter(function (t) { return t && t.length < 140 && !/loading/i.test(t); }).slice(0, 3).forEach(function (t) { out.push('• ' + t); });
     if (T && T.rows.length) {
       out.push('• عدد الصفوف: ' + T.rows.length);
@@ -441,6 +499,7 @@
           out.push('• ' + c + ': ' + vals.length + ' صف فيه قيمة');
         }
       });
+    } else if (VTb) { out.push('مفيش بيانات هنا دلوقتي');
     } else {
       var lines = (x.innerText || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && l.length < 90 && l !== ttl(x); });
       lines.slice(0, 10).forEach(function (l) { out.push('• ' + l); });
@@ -449,12 +508,19 @@
     return out.slice(0, 14).join('\n');
   }
   function runPage(sp) {
+    var vt = (VT || []).filter(function (t) { return t.id === String(sp.page || ''); })[0];
+    if (vt) {
+      if (sp.op === 'summary' || !sp.op) return Promise.resolve(['d', summarize(null, vt)]);
+      return Promise.resolve(runTable(vt.ar || vt.title, vt, sp));
+    }
     var x = document.getElementById(String(sp.page || ''));
     if (!x || secs().indexOf(x) < 0) x = null;
     if (!x) return Promise.resolve(['d', g('افتح', 'افتحي') + ' الصفحة دي الأول وبعدين ' + g('اسألني', 'اسأليني') + ' 🙂']);
     if (sp.op === 'summary' || !sp.op) return Promise.resolve(['d', summarize(x)]);
-    var T = tableOf(x);
-    if (!T || !T.rows.length) return Promise.resolve(['d', 'صفحة ' + ttl(x) + ' فاضية دلوقتي (أو لسه بتحمّل)']);
+    return Promise.resolve(runTable(ttl(x), tableOf(x), sp));
+  }
+  function runTable(title, T, sp) {
+    if (!T || !T.rows.length) return ['d', 'صفحة ' + title + ' فاضية دلوقتي'];
     var low = T.cols.map(function (c) { return c.toLowerCase(); });
     var ci = function (n) { n = String(n || '').toLowerCase().trim(); if (!n) return -1; var i = low.indexOf(n); if (i < 0) low.forEach(function (c, k) { if (i < 0 && (c.indexOf(n) >= 0 || n.indexOf(c) >= 0) && c) i = k; }); return i; };
     var R = T.rows.filter(function (row) {
@@ -469,7 +535,7 @@
         return norm(v).indexOf(norm(q).trim()) >= 0;
       });
     });
-    var ni = nameCol(T), c = ci(sp.col), head = ttl(x) + ':\n';
+    var ni = nameCol(T), c = ci(sp.col), head = title + ':\n';
     var lab = function (row) { return row[ni] + (c >= 0 && c !== ni ? ' — ' + row[c] : (T.cols.length > 2 ? ' — ' + row.filter(function (v, k) { return k !== ni && v; }).slice(0, 2).join(' · ') : '')); };
     if (sp.op === 'count') return Promise.resolve(['d', head + 'العدد: ' + R.length + (R.length && R.length <= 8 ? '\n' + R.map(function (r) { return '• ' + lab(r); }).join('\n') : '')]);
     if (sp.op === 'list') return Promise.resolve(['d', head + (R.length ? R.slice(0, 15).map(function (r) { return '• ' + lab(r); }).join('\n') + (R.length > 15 ? '\n… و ' + (R.length - 15) + ' كمان' : '') : 'مفيش حاجة مطابقة 👌')]);
