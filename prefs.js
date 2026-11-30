@@ -1,4 +1,4 @@
-/* Change portal preferences v1: Light / Dark mode, عربي / English, and the neon month picker.
+/* Change portal preferences v2: Light / Dark mode, عربي / English, and the neon month picker.
    Loaded by the portal page. Each person's choice is remembered on their own phone/computer. */
 (function () {
   if (window.__ptPrefs) return; window.__ptPrefs = 1;
@@ -19,7 +19,10 @@
     '#ptfix button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 14px var(--f);cursor:pointer}' +
     'html.pt-dark .logo{filter:invert(1) hue-rotate(180deg)}' +
     'html.pt-dark img:not(.logo){filter:none}' +
-    'html[dir=rtl] .att td,html[dir=rtl] .att th{text-align:right}';
+    'html[dir=rtl] .att td,html[dir=rtl] .att th{text-align:right}' +
+    /* the top bar (menu, back, sign out) stays on screen while scrolling */
+    '#app>.top{position:sticky;top:0;z-index:60;background:var(--bg);padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);transition:border-color .2s}' +
+    '#app>.top.pt-stuck{border-bottom:1px solid var(--line)}#ptfix[hidden]{display:none!important}';
   (document.head || document.documentElement).appendChild(base);
 
   /* ---------------- dark mode: every color on the page is re-mapped (same hue, flipped lightness) ---------------- */
@@ -296,6 +299,12 @@
     if (pend.length && !qTimer) qTimer = setTimeout(flush, 60);
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'hidden'] });
 
+  var stuck = false;
+  window.addEventListener('scroll', function () {
+    var t = document.querySelector('#app>.top'); if (!t) return;
+    var on = (window.scrollY || document.documentElement.scrollTop) > 30;
+    if (on !== stuck) { stuck = on; t.classList.toggle('pt-stuck', on); }
+  }, { passive: true });
   function start() { placeSwitches(); neon(document); applyTheme(); applyLang(); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
