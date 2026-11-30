@@ -1,4 +1,4 @@
-/* Change portal preferences v3: Light / Dark mode, عربي / English, and the neon month picker.
+/* Change portal preferences v4: Light / Dark mode, عربي / English, and the neon month picker.
    Loaded by the portal page. Each person's choice is remembered on their own phone/computer. */
 (function () {
   if (window.__ptPrefs) return; window.__ptPrefs = 1;
@@ -21,7 +21,7 @@
     'html.pt-dark img:not(.logo){filter:none}' +
     'html[dir=rtl] .att td,html[dir=rtl] .att th{text-align:right}' +
     /* the top bar (menu, back, sign out) stays on screen while scrolling */
-    '#app>.top{position:sticky;top:0;z-index:60;background:var(--bg);padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);transition:border-color .2s}' +
+    '#app>.top{position:sticky;top:0;z-index:40;background:var(--bg);padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);transition:border-color .2s}' +
     '#app>.top.pt-stuck{border-bottom:1px solid var(--line)}#ptfix[hidden]{display:none!important}';
   (document.head || document.documentElement).appendChild(base);
 
