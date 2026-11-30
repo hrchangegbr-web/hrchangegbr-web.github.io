@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Change Portal</title>
+<meta name="theme-color" content="#fafafa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Change">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#141414;--mute:#6b6b6b;--line:#e6e4df;--acc:#0a0a0a;--ok:#1f7a4d;--okb:#e4f3ea;--no:#b42318;--nob:#fbe9e7;--wait:#8a5a00;--waitb:#fdf1d8;--soft:#efeee9}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;padding:18px 0 12px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.who{flex:1;min-width:0}.who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who span{color:var(--mute);font-size:13px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+.btn{background:var(--acc);color:#fff}.ghost{background:var(--soft);color:var(--ink)}.okb{background:var(--ok);color:#fff}.nob{background:var(--nob);color:var(--no)}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{flex:1;background:transparent;color:var(--mute);padding:9px}.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--no);color:#fff;font-size:12px;margin-inline-start:6px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.req{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.req:first-child{border-top:0}
+.req .m{flex:1;min-width:0}.req .t{font-weight:700}.req .d{color:var(--mute);font-size:13px}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.Pending{background:var(--waitb);color:var(--wait)}.Approved{background:var(--okb);color:var(--ok)}.Rejected{background:var(--nob);color:var(--no)}.Cancelled{background:var(--soft);color:var(--mute)}.Sending{background:var(--soft);color:var(--mute)}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.err{color:var(--no);font-size:14px;margin-top:8px;direction:auto}
+.warn{background:var(--waitb);color:var(--wait);border-radius:10px;padding:10px 12px;margin-top:10px;direction:rtl;text-align:right}
+.empty{color:var(--mute);text-align:center;padding:18px 0}
+.small{font-size:13px;color:var(--mute)}
+#nb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;z-index:9;direction:rtl}
+#nb.on{display:flex}#nb span{flex:1;font-size:14px}#nb button{padding:8px 12px}
+[hidden]{display:none!important}
+.login{max-width:380px;margin:12vh auto 0}
+.login h1{font-size:22px;margin:0 0 4px}
+</style>
+<script src="fbconfig.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+<section id="login" class="login" hidden>
+  <div class="logo" style="margin-bottom:14px">C</div>
+  <h1>Change Portal</h1>
+  <p class="small">Sign in with your fingerprint ID and portal password.</p>
+  <form id="lf">
+    <label for="lid">Fingerprint ID</label><input id="lid" inputmode="numeric" autocomplete="username" required>
+    <label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required>
+    <button class="btn" id="lb" style="width:100%;margin-top:14px">Sign in</button>
+    <div class="err" id="le"></div>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <div class="logo">C</div>
+    <div class="who"><b id="nm">…</b><span id="jb"></span></div>
+    <button class="ghost" id="out">Sign out</button>
+  </header>
+  <div class="tabs" id="tabs">
+    <button data-t="mine" class="on">My requests</button>
+    <button data-t="inbox" id="tinbox" hidden>Approvals<span class="badge" id="ibn" hidden></span></button>
+  </div>
+
+  <div id="pmine">
+    <div class="card">
+      <form id="rf">
+        <label for="rt">Request type</label>
+        <select id="rt"><option>Annual Leave</option><option>Half Annual Leave</option><option>Casual Leave</option><option>Regular Permission</option><option>Work Mission</option><option>Remotely</option></select>
+        <div class="row2"><div><label for="ra">From</label><input id="ra" type="date" required></div><div id="rbw"><label for="rb">To</label><input id="rb" type="date"></div></div>
+        <div class="row2" id="rtw" hidden><div><label for="r1">From time</label><input id="r1" type="time"></div><div><label for="r2">To time</label><input id="r2" type="time"></div></div>
+        <div id="rw" class="warn" hidden></div>
+        <button class="btn" id="rs" style="width:100%;margin-top:14px">Send request</button>
+        <div class="err" id="re"></div>
+      </form>
+    </div>
+    <div class="card"><div id="list"></div></div>
+  </div>
+
+  <div id="pinbox" hidden>
+    <div class="tabs" style="margin-top:12px"><button data-f="me" class="on">Waiting for me</button><button data-f="all">All</button></div>
+    <div class="card"><div id="ib"></div></div>
+  </div>
+</section>
+
+<div id="nb"><span>فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button class="btn" style="background:#fff;color:#000" id="nbY">تفعيل</button><button class="ghost" style="background:transparent;color:#bbb" id="nbN">بعدين</button></div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, onSnapshot, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
+const $ = id => document.getElementById(id);
+const app = initializeApp(window.FB_CONFIG);
+const auth = getAuth(app);
+const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+let V = null, uid = null, unView = null, pend = [], ibFilter = 'me', capOK = '';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const kick = () => fetch(EXEC, { method: 'POST', body: '{"act":"run"}' }).catch(() => {});
+
+/* ---------- sign in ---------- */
+$('lf').onsubmit = async e => {
+  e.preventDefault(); $('le').textContent = '';
+  const id = $('lid').value.trim().replace(/\D/g, ''), pw = $('lpw').value, email = 'e' + id + '@change-portal.app';
+  $('lb').disabled = true; $('lb').textContent = 'Signing in…';
+  try {
+    try { await signInWithEmailAndPassword(auth, email, pw); }
+    catch (x) {
+      // First sign-in on the new portal: the old portal checks the password once and moves it here.
+      const r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'login', id, pw }) }).then(r => r.json());
+      if (!r.ok) throw new Error(r.err || 'Sign-in failed.');
+      await signInWithEmailAndPassword(auth, email, pw);
+    }
+  } catch (x) { $('le').textContent = x.message.replace(/^Firebase: /, ''); }
+  $('lb').disabled = false; $('lb').textContent = 'Sign in';
+};
+$('out').onclick = () => { pushLink(''); signOut(auth); };
+
+onAuthStateChanged(auth, u => {
+  if (unView) { unView(); unView = null; }
+  uid = u ? u.uid : null;
+  $('login').hidden = !!u; $('app').hidden = !u;
+  if (!u) { V = null; return; }
+  unView = onSnapshot(doc(db, 'views', uid), s => { V = s.exists() ? s.data() : null; render(); if (V && V.pid) pushLink(V.pid); }, () => {});
+});
+
+/* ---------- tabs ---------- */
+$('tabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; [...$('tabs').children].forEach(x => x.classList.toggle('on', x === b)); $('pmine').hidden = b.dataset.t !== 'mine'; $('pinbox').hidden = b.dataset.t !== 'inbox'; };
+document.querySelector('#pinbox .tabs').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; ibFilter = b.dataset.f; [...b.parentNode.children].forEach(x => x.classList.toggle('on', x === b)); renderInbox(); };
+
+/* ---------- render ---------- */
+function render() {
+  if (!V) { $('nm').textContent = 'Loading…'; $('list').innerHTML = '<div class="empty">Loading your data…</div>'; return; }
+  $('nm').textContent = V.name || ''; $('jb').textContent = [V.job, V.team && V.team !== 'No team' ? V.team : ''].filter(Boolean).join(' · ');
+  renderMine(); renderInbox();
+}
+const fmtD = r => r.from + (r.to && r.to !== r.from ? ' → ' + r.to : '') + (r.t1 ? ' · ' + r.t1 + '–' + r.t2 : '');
+function renderMine() {
+  const rows = pend.filter(p => p.act === 'request').map(p => ({ id: p.cid, type: p.q.type, from: dmy(p.q.from), to: dmy(p.q.to), t1: p.q.t1, t2: p.q.t2, st: 'Sending', local: 1 }))
+    .concat((V.reqs || []).map(r => { const c = pend.find(p => p.act === 'cancel' && p.rid === r.id); return c ? { ...r, st: 'Sending' } : r; }));
+  $('list').innerHTML = rows.length ? rows.map(r => `<div class="req"><div class="m"><div class="t">${esc(r.type)}</div><div class="d">${esc(fmtD(r))}${r.days ? ' · ' + esc(r.days) + ' day(s)' : ''}</div>${r.st === 'Pending' && r.waiting ? `<div class="small">Waiting for ${esc(r.waiting === 'Manager' ? 'your manager' : 'HR / CEO')}</div>` : ''}${r.note ? `<div class="small" dir="auto">${esc(r.note)}</div>` : ''}${r.st === 'Pending' && !r.local ? `<div class="acts"><button class="ghost" data-cancel="${esc(r.id)}">Cancel request</button></div>` : ''}</div><span class="chip ${esc(r.st)}">${r.st === 'Sending' ? 'Sending…' : esc(r.st)}</span></div>`).join('') : '<div class="empty">No requests yet.</div>';
+}
+function renderInbox() {
+  const ib = V && V.inbox; $('tinbox').hidden = !(ib && ib.role);
+  if (!ib || !ib.role) return;
+  const busy = new Set(pend.filter(p => p.act === 'decide').map(p => p.rid));
+  const all = ib.rows || [], mine = all.filter(r => r.canAct && !busy.has(r.id));
+  $('ibn').hidden = !mine.length; $('ibn').textContent = mine.length;
+  const rows = ibFilter === 'me' ? all.filter(r => r.canAct || busy.has(r.id)) : all;
+  $('ib').innerHTML = rows.length ? rows.map(r => `<div class="req"><div class="m"><div class="t">${esc(r.emp)} <span class="small">· ${esc(r.team || '')}</span></div><div class="d">${esc(r.type)} · ${esc(fmtD(r))}</div>${r.log ? `<div class="small" dir="auto">${esc(r.log)}</div>` : ''}${busy.has(r.id) ? '' : r.canAct ? `<div class="acts"><button class="okb" data-ok="${esc(r.id)}">Approve</button><button class="nob" data-no="${esc(r.id)}">Reject</button></div><div data-nw="${esc(r.id)}" hidden><textarea rows="2" placeholder="Reason for rejecting" dir="auto"></textarea><div class="acts"><button class="nob" data-no2="${esc(r.id)}">Send rejection</button></div></div>` : ''}</div><span class="chip ${busy.has(r.id) ? 'Sending' : esc(r.st)}">${busy.has(r.id) ? 'Sending…' : esc(r.st === 'Pending' ? 'Waiting: ' + r.waiting : r.st)}</span></div>`).join('') : '<div class="empty">Nothing waiting for you.</div>';
+}
+const dmy = s => s ? s.split('-').reverse().join('/') : '';
+
+/* ---------- actions (shown instantly, checked by the server right after) ---------- */
+async function send(cmd) {
+  const tmp = { ...cmd, cid: 'tmp' + Date.now() }; pend.push(tmp); render();
+  try {
+    const ref = await addDoc(collection(db, 'cmds'), { ...cmd, uid, at: serverTimestamp() });
+    tmp.cid = ref.id; kick();
+    const un = onSnapshot(doc(db, 'results', ref.id), s => {
+      if (!s.exists()) return; un(); const d = s.data();
+      setTimeout(() => { pend = pend.filter(p => p !== tmp); render(); }, 300);
+      if (!d.ok) alertBox(d.err);
+    }, () => {});
+  } catch (x) { pend = pend.filter(p => p !== tmp); render(); alertBox(x.message); }
+}
+function alertBox(m) { $('re').textContent = m; $('pmine').hidden || window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { $('re').textContent = ''; }, 8000); }
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cancel]'); if (c) { send({ act: 'cancel', rid: c.dataset.cancel }); return; }
+  const o = e.target.closest('[data-ok]'); if (o) { send({ act: 'decide', rid: o.dataset.ok, ok: true }); return; }
+  const n = e.target.closest('[data-no]'); if (n) { const w = document.querySelector(`[data-nw="${n.dataset.no}"]`); w.hidden = !w.hidden; w.querySelector('textarea').focus(); return; }
+  const n2 = e.target.closest('[data-no2]'); if (n2) { const w = document.querySelector(`[data-nw="${n2.dataset.no2}"]`), note = w.querySelector('textarea').value.trim(); if (!note) { w.querySelector('textarea').focus(); return; } send({ act: 'decide', rid: n2.dataset.no2, ok: false, note }); }
+});
+
+const mode = () => { const t = $('rt').value, p = t === 'Regular Permission', one = p || t === 'Half Annual Leave'; $('rtw').hidden = !p; $('rbw').hidden = one; };
+$('rt').onchange = mode; mode();
+['rt', 'ra', 'rb', 'r1', 'r2'].forEach(id => $(id).addEventListener('input', () => { capOK = ''; $('rw').hidden = true; $('rs').textContent = 'Send request'; }));
+
+/* team capacity: warn when more than half the team would be off on a work day */
+function capWarn(q) {
+  const c = V && V.cap; if (!c || !c.n) return '';
+  const a = new Date(q.from + 'T00:00:00'), b = new Date((q.to || q.from) + 'T00:00:00'), hit = [];
+  for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() === 5 || d.getDay() === 6) continue;
+    const k = d.toISOString().slice(0, 10).replace(/T.*/, ''), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const n = (c.days[key] || 0) + 1; if (n * 2 > c.n) hit.push(dmy(key));
+  }
+  return hit.length ? `تنبيه: مع الطلب ده هيبقى أكتر من نص التيم عندهم أجازة أو إذن في: ${hit.join('، ')}. ده هيأثر على كاباسيتي التيم. لو لسه عايز تبعت الطلب دوس Send anyway.` : '';
+}
+$('rf').onsubmit = e => {
+  e.preventDefault(); $('re').textContent = '';
+  const t = $('rt').value, one = t === 'Regular Permission' || t === 'Half Annual Leave';
+  const q = { type: t, from: $('ra').value, to: one ? $('ra').value : ($('rb').value || $('ra').value), t1: t === 'Regular Permission' ? $('r1').value : '', t2: t === 'Regular Permission' ? $('r2').value : '' };
+  if (!q.from) { $('re').textContent = 'Choose the date.'; return; }
+  if (t === 'Regular Permission' && (!q.t1 || !q.t2)) { $('re').textContent = 'Enter the permission start and end time.'; return; }
+  const k = JSON.stringify(q), w = capWarn(q);
+  if (w && capOK !== k) { capOK = k; $('rw').textContent = w; $('rw').hidden = false; $('rs').textContent = 'Send anyway'; return; }
+  capOK = ''; $('rw').hidden = true; $('rs').textContent = 'Send request';
+  $('rf').reset(); mode(); send({ act: 'request', q });
+};
+
+/* ---------- phone notifications ---------- */
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+let linked = null;
+OneSignalDeferred.push(async OS => { await OS.init({ appId: 'c42c835b-0cae-4106-a00c-19e0771f779e', safari_web_id: 'web.onesignal.auto.162dc776-ab2c-42c2-8206-1135116280d4', serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' } }); });
+function pushLink(pid) {
+  if (linked === pid) return; linked = pid;
+  OneSignalDeferred.push(async OS => {
+    try {
+      if (pid) { await OS.login(pid); let skip = ''; try { skip = localStorage.getItem('nbSkip') || ''; } catch (x) {} if (!OS.Notifications.permission && OS.Notifications.isPushSupported() && !skip) $('nb').classList.add('on'); }
+      else { await OS.logout(); $('nb').classList.remove('on'); }
+    } catch (x) {}
+  });
+}
+$('nbY').onclick = () => { $('nb').classList.remove('on'); OneSignalDeferred.push(async OS => { try { await OS.Notifications.requestPermission(); } catch (x) {} }); };
+$('nbN').onclick = () => { $('nb').classList.remove('on'); try { localStorage.setItem('nbSkip', '1'); } catch (x) {} };
+</script>
+</body>
+</html>
