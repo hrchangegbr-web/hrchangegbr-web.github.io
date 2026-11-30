@@ -1,4 +1,4 @@
-/* Change mascot v15 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
+/* Change mascot v16 (مرزوق / سعدية) - the character that lives in the portal (loaded by the portal page). */
 (function () { var st = document.createElement("style"); st.textContent = "#mcb{max-width:min(330px,88vw)!important}#mcb .tx{max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain}#mcb .tx .uq{display:block;width:fit-content;max-width:88%;margin:10px 0 4px auto;padding:3px 10px;border-radius:12px;background:var(--line);font-size:13px}#mcb .tx .uq:first-child{margin-top:0}#mcb .tx .ua{display:block}\n#cb-btn{display:none!important}\n#mc{position:fixed;left:0;top:0;width:118px;z-index:9989;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}\n#mc[hidden],#mq[hidden],#mcb[hidden]{display:none!important}\n#mc.drag{cursor:grabbing}\n#mc .bd{position:relative;transform-origin:50% 100%;animation:mcb 3.2s ease-in-out infinite}\n#mc.drag .bd{animation:none;transform:scale(1.06) rotate(-3deg)}\n#mc img{width:100%;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.14));pointer-events:none;-webkit-user-drag:none}\n#mc.jump .bd{animation:mcj .45s ease-in-out 3}\n#mc.huh .bd{animation:mch .5s ease-in-out 2}\n@keyframes mcb{50%{transform:scale(1.012,1.028)}}\n@keyframes mcj{50%{transform:translateY(-18px)}}\n@keyframes mch{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}\n#mc .cup{position:absolute;width:30%;left:4%;top:60%;pointer-events:none}\n#mc .cup[hidden]{display:none}\n#mc .cup .st{animation:mcs 1.8s ease-in-out infinite}#mc .cup .st+.st{animation-delay:.6s}\n@keyframes mcs{0%{opacity:0;transform:translateY(4px)}50%{opacity:.85}100%{opacity:0;transform:translateY(-8px)}}\n#mq{position:fixed;left:0;top:0;width:min(250px,80vw);display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);direction:rtl}\n#mq input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16px var(--f);color:var(--ink);padding:6px 2px;unicode-bidi:plaintext}\n#mq button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center}\n#mcb{position:fixed;left:0;top:0;max-width:min(270px,82vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 13px;font:14px/1.6 var(--f);z-index:9990;box-shadow:0 6px 18px rgba(0,0,0,.08);}\n#mcb{display:flex;gap:6px;align-items:flex-start}\n#mcb .tx{flex:1;white-space:pre-line;unicode-bidi:plaintext;text-align:start}\n#mcb .x{flex:none;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}\n#mc .notes{position:absolute;top:-4%;right:2%;font-size:20px;color:#8a6a50;pointer-events:none}\n#mc .notes[hidden]{display:none}\n#mc .notes span{position:absolute;opacity:0;animation:mcn 2.4s ease-out infinite}\n#mc .notes span:nth-child(2){animation-delay:.8s;right:14px}#mc .notes span:nth-child(3){animation-delay:1.6s;right:-6px}\n@keyframes mcn{0%{opacity:0;transform:translateY(10px) rotate(-10deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(12deg)}}\n#mc.hum .bd{animation:mcm 1.2s ease-in-out infinite}\n@keyframes mcm{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}\n#mc.morning .bd{animation:mcp 1.5s ease-in-out infinite}\n@keyframes mcp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scale(1.01,1.02)}}\n#mc.night .bd{animation-duration:5.5s}\n#mc.walk .bd{animation:mcw .5s ease-in-out infinite}#mc .fl{position:relative}#mc .fl>img{position:relative;z-index:1}#mc .lg{position:absolute;inset:0;z-index:0;background-size:100% 100%;background-repeat:no-repeat;display:none;pointer-events:none}#mc.walk:not(.sit) .lg{display:block}#mc.walk:not(.sit) .fl>img{clip-path:inset(0 0 calc(100% - var(--hip,80%)) 0)}#mc .lg.l{clip-path:polygon(0 calc(var(--hip,80%) - 3%),var(--mid,50%) calc(var(--hip,80%) - 3%),var(--mid,50%) 100%,0 100%);transform-origin:calc(var(--mid,50%) - 11%) var(--hip,80%)}#mc .lg.r{clip-path:polygon(var(--mid,50%) calc(var(--hip,80%) - 3%),100% calc(var(--hip,80%) - 3%),100% 100%,var(--mid,50%) 100%);transform-origin:calc(var(--mid,50%) + 11%) var(--hip,80%)}#mc.walk .lg.l{animation:mcl .5s ease-in-out infinite}#mc.walk .lg.r{animation:mcl .5s ease-in-out infinite;animation-delay:-.25s}@keyframes mcl{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}\n@keyframes mcw{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}\n#mc.yawn .bd{animation:mcy 2.4s ease-in-out 1}\n@keyframes mcy{0%{transform:none}35%{transform:scale(1.04,1.09) rotate(-2deg)}65%{transform:scale(1.03,1.07) rotate(2deg)}100%{transform:none}}\n"; (document.head || document.documentElement).appendChild(st); })();
 
 (function () {
@@ -632,7 +632,7 @@
       else if (hr >= 20 || hr < 6) say('h', 'مساء الفل' + n + ' 🌙 هاااه 🥱 ' + g('لسه صاحي؟', 'لسه صاحية؟'), 5500, 'yawn');
       else say('h', 'مساء الفل' + n + ' 👋', 5000, 'jump');
     }
-    call('portalChatInfo', [r.token]).then(function (i) { info = i; pre = i && i.g === 'f' ? '' : 'b_'; hi(); }, hi);
+    call('portalChatInfo', [r.token]).then(function (i) { info = i; pre = i && i.g === 'f' ? '' : 'b_'; hi(); if (i && i.al) alertsOn(); }, hi);
     clearInterval(loop);
     loop = setInterval(function () {
       if (coffeeUntil && Date.now() > coffeeUntil) { coffeeUntil = 0; coffee(false); }
@@ -651,6 +651,61 @@
     clearInterval(loop); stroll(false); info = null; rec = null; coffee(false);
     if (el) { el.hidden = true; bub.hidden = true; bar.hidden = true; inp.value = ''; }
   };
+  /* ---------- HR only: the official record of anyone who tried to get other people's pay ---------- */
+  var AL = null, alObs = null;
+  function alertsOn() {
+    if (!document.getElementById('mcal-css')) {
+      var st = document.createElement('style'); st.id = 'mcal-css';
+      st.textContent = '#mcal{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#mcal[hidden]{display:none!important}' +
+        '#mcal .bx{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:100%;max-width:560px;max-height:84vh;overflow:auto;padding:18px;font-family:var(--f);direction:rtl;text-align:right}' +
+        '#mcal .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}#mcal h3{margin:0;font-size:18px}#mcal .x{border:0;background:none;font-size:24px;color:var(--mute);cursor:pointer}' +
+        '#mcal .sub{color:var(--mute);font-size:13px;margin:4px 0 12px}#mcal .it{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}#mcal .it.new{border-color:#d93036;box-shadow:0 0 0 1px #d93036 inset}' +
+        '#mcal .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}#mcal .nm{font-weight:700;color:var(--ink);font-size:15px}#mcal .q{margin:8px 0;font-size:15px}' +
+        '#mcal .h{font-size:12px;color:var(--mute)}#mcal .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;font-size:12px}#mcal button.ok{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:600 13px var(--f)}' +
+        '.mcal-b .n{background:#d93036;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-inline-start:8px}';
+      document.head.appendChild(st);
+    }
+    var count = function () { return (AL || []).filter(function (a) { return a.st !== 'Reviewed'; }).length; };
+    var paint = function () {
+      var d = document.querySelector('#drw .drwi'); if (!d) return;
+      var b = d.querySelector('.mcal-b');
+      if (!b) {
+        b = document.createElement('button'); b.type = 'button'; b.className = 'drwb mcal-b';
+        b.onclick = function () { var x = document.querySelector('#drw .drwx'); if (x) x.click(); openAlerts(); };
+        d.appendChild(b);
+      }
+      var n = count(); b.innerHTML = ''; var t = document.createElement('span'); t.textContent = '🚨 تنبيهات مرزوق وسعدية'; b.appendChild(t);
+      if (n) { var c = document.createElement('span'); c.className = 'n'; c.textContent = n; b.appendChild(c); }
+    };
+    var load = function () { return call('portalMascotAlerts', [tok()]).then(function (L) { AL = L || []; paint(); return AL; }, function () { return AL || []; }); };
+    load().then(function () { var n = count(); if (n) setTimeout(function () { say('w', '🚨 فيه ' + n + ' ' + (n === 1 ? 'تنبيه جديد' : 'تنبيهات جديدة') + ': حد حاول يعرف مرتبات. افتحي المنيو ☰ ← تنبيهات مرزوق وسعدية', 12000, '', true); }, 6000); });
+    if (!alObs) { alObs = new MutationObserver(function () { if (document.querySelector('#drw .drwi') && !document.querySelector('#drw .mcal-b')) paint(); }); alObs.observe(document.body, { childList: true, subtree: true }); }
+    window.__mcAlertsReload = load;
+  }
+  function openAlerts() {
+    var box = document.getElementById('mcal');
+    if (!box) { box = document.createElement('div'); box.id = 'mcal'; box.hidden = true; box.addEventListener('click', function (e) { if (e.target === box || (e.target.closest && e.target.closest('.x'))) box.hidden = true; }); document.body.appendChild(box); }
+    var draw = function (L) {
+      var bx = document.createElement('div'); bx.className = 'bx';
+      var hd = document.createElement('div'); hd.className = 'hd'; var h = document.createElement('h3'); h.textContent = '🚨 تنبيهات مرزوق وسعدية';
+      var x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; hd.append(h, x); bx.appendChild(hd);
+      var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = 'سجل رسمي بكل محاولة لمعرفة مرتبات أو بيانات حد تاني عن طريق مرزوق وسعدية. محدش يقدر يشوفه غيرك.'; bx.appendChild(sub);
+      if (!L.length) { var e0 = document.createElement('div'); e0.className = 'sub'; e0.textContent = 'مفيش أي محاولات لحد دلوقتي 👌'; bx.appendChild(e0); }
+      L.forEach(function (a) {
+        var it = document.createElement('div'); it.className = 'it' + (a.st !== 'Reviewed' ? ' new' : '');
+        var top = document.createElement('div'); top.className = 'top'; var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (a.name || 'ID ' + a.id) + ' (ID ' + a.id + ')';
+        var at = document.createElement('span'); at.textContent = a.at; top.append(nm, at); it.appendChild(top);
+        var q = document.createElement('div'); q.className = 'q'; q.textContent = '«' + a.q + '»'; it.appendChild(q);
+        if (a.hist) { var hh = document.createElement('div'); hh.className = 'h'; hh.textContent = 'اللي سأله قبلها: ' + a.hist; it.appendChild(hh); }
+        var ft = document.createElement('div'); ft.className = 'ft'; var stx = document.createElement('span'); stx.textContent = a.st === 'Reviewed' ? '✅ اتراجع' + (a.by ? ' · ' + a.by : '') : '🔴 جديد';
+        var ok = document.createElement('button'); ok.className = 'ok'; ok.type = 'button'; ok.textContent = a.st === 'Reviewed' ? 'رجّعه جديد' : 'تمت المراجعة';
+        ok.onclick = function () { ok.disabled = true; call('portalMascotAlertSet', [tok(), a.row, a.st === 'Reviewed' ? 'New' : 'Reviewed']).then(function () { return window.__mcAlertsReload(); }).then(draw, function () { ok.disabled = false; }); };
+        ft.append(stx, ok); it.appendChild(ft); bx.appendChild(it);
+      });
+      box.replaceChildren(bx); box.hidden = false;
+    };
+    (window.__mcAlertsReload ? window.__mcAlertsReload() : Promise.resolve([])).then(draw);
+  }
   /* ---------- Friday & Saturday: strolls back and forth across the page, relaxed ---------- */
   var strollT = null, sdir = -1, dragging = false;
   function weekend() { var d = new Date().getDay(); return d === 5 || d === 6; }
