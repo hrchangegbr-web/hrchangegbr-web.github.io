@@ -1,4 +1,4 @@
-/* Change portal preferences v4: Light / Dark mode, عربي / English, and the neon month picker.
+/* Change portal preferences v5: Light / Dark mode, عربي / English, and the neon month picker.
    Loaded by the portal page. Each person's choice is remembered on their own phone/computer. */
 (function () {
   if (window.__ptPrefs) return; window.__ptPrefs = 1;
@@ -15,6 +15,9 @@
     'select.pt-neon:focus{outline:none!important;box-shadow:0 0 0 3px rgba(0,217,255,.45),0 0 20px rgba(0,217,255,.95)!important}' +
     '.ptsw{display:inline-flex;gap:6px;align-items:center}' +
     '.ptsw button{min-width:38px;font-weight:700}' +
+    /* the portal hides everything in the top bar except the menu button, so the two switches need a stronger rule */
+    '#app .topr>span.ptsw{display:inline-flex!important;flex:0 0 auto}' +
+    '#app .topr>span.ptsw>button{width:42px;height:38px;padding:0;display:grid;place-items:center;font-size:17px;line-height:1;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}' +
     '#ptfix{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:max(12px,env(safe-area-inset-right,0px));z-index:9995}' +
     '#ptfix button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 14px var(--f);cursor:pointer}' +
     'html.pt-dark .logo{filter:invert(1) hue-rotate(180deg)}' +
@@ -263,7 +266,7 @@
       var g = document.createElement('span'); g.className = 'ptsw';
       var a = mk('ptTheme', toggleTheme); a.classList.add('pt-th'); var b = mk('ptLang', toggleLang); b.classList.add('pt-lg');
       g.appendChild(a); g.appendChild(b);
-      var out = document.getElementById('out'); top.insertBefore(g, out || null);
+      var mb = document.getElementById('menubtn'); top.insertBefore(g, mb || top.firstChild);
     }
     if (!fix) {
       fix = document.createElement('div'); fix.id = 'ptfix'; fix.className = 'ptsw';
