@@ -16,6 +16,8 @@
   /* reads may switch to the go-between if Google does not answer; saves never retry, so nothing is sent twice */
   function call(body, safe) {
     var u = via(), o = { method: 'POST', body: body };
+    /* clocking always goes through the go-between, which tells the server whether this device is on the office network */
+    if (/"fn":"portalClock(Status)?"/.test(body)) return tfetch(PX, o, 45000).catch(function () { return tfetch(EXEC, o, 45000); });
     if (u === PX || !safe) return tfetch(u, o, 45000);
     return tfetch(u, o, 8000).catch(function () { try { localStorage.setItem('p_via', 'px'); } catch (e) {} return tfetch(PX, o, 45000); });
   }
