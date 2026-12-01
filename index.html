@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>#ld{position:fixed;inset:0;display:grid;place-items:center;font:15px -apple-system,Segoe UI,Arial,sans-serif;color:#777;background:#fafafa}#fr{position:fixed;inset:0;border:0;width:100%;height:100%;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fafafa}</style>
-<script src="shim.js?v=3"></script>
+<script src="shim.js?v=4"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body style="margin:0;background:#fafafa">
@@ -48,7 +48,7 @@
     dbg('ua ' + navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 90));
     dbg('standalone ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches) + ' · proxy ' + (typeof Proxy) + ' · shim ' + !!(window.google && google.script));
     dbg('saved copy ' + (get('p_html') ? Math.round(get('p_html').length / 1024) + 'KB' : 'none') + ' · mode ' + (get('p_mode') || '-') + ' · boot ' + (get('p_boot') || '-'));
-    ['p_html', 'p_mode', 'p_boot'].forEach(function (k) { put(k, null); }); dbg('debug: cleared saved mode, testing fresh');
+    ['p_html', 'p_mode', 'p_boot', 'p_via'].forEach(function (k) { put(k, null); }); dbg('debug: cleared saved mode, testing fresh');
     function probe(name, pr) { var t = Date.now(), done = 0; setTimeout(function () { if (!done) dbg('TEST ' + name + ': NO ANSWER 15s'); }, 15000); pr.then(function (x) { done = 1; dbg('TEST ' + name + ': OK ' + (x || '') + ' ' + (Date.now() - t) + 'ms'); }, function (e) { done = 1; dbg('TEST ' + name + ': FAIL ' + ((e && e.message) || e) + ' ' + (Date.now() - t) + 'ms'); }); }
     function img(u) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(''); }; i.onerror = function () { rej('error'); }; i.src = u + '?t=' + Date.now(); }); }
     setTimeout(function () {
@@ -56,6 +56,7 @@
       probe('B google-img', img('https://www.google.com/favicon.ico'));
       probe('C script-img', img('https://script.google.com/favicon.ico'));
       probe('D exec-nocors', fetch(EXEC + '?raw=1', { mode: 'no-cors', cache: 'no-store' }).then(function (r) { return r.type; }));
+      probe('F go-between', fetch('https://change-portal-api.vercel.app/api/p?raw=1', { cache: 'no-store' }).then(function (r) { return r.text().then(function (t) { return r.status + ' ' + Math.round(t.length / 1024) + 'KB'; }); }));
       probe('E usercontent', fetch('https://script.googleusercontent.com/', { mode: 'no-cors', cache: 'no-store' }).then(function (r) { return r.type; }));
     }, 500);
     setInterval(function () { var b = document.getElementById('b1'), a = document.getElementById('app'); dbg('check: login ' + !!(b && b.offsetParent) + ' · app ' + !!(a && !a.hidden) + ' · frame ' + !!document.getElementById('fr')); }, 6000);
@@ -65,12 +66,12 @@
      after a few seconds, open it directly instead of leaving a white page. ?reset=1 clears this phone's saved copy. */
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function go() { if (DBG) { dbg('WOULD OPEN PORTAL DIRECTLY NOW'); return; } try { location.replace(EXEC); } catch (e) { location.href = EXEC; } }
-  if (/[?&]reset=1/.test(q)) { ['p_html', 'p_mode', 'p_boot'].forEach(function (k) { put(k, null); }); try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); }); } catch (e) {} }
+  if (/[?&]reset=1/.test(q)) { ['p_html', 'p_mode', 'p_boot', 'p_via'].forEach(function (k) { put(k, null); }); try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); }); } catch (e) {} }
   function shown() { var b = document.getElementById('b1'), a = document.getElementById('app'); return !!((b && b.offsetParent) || (a && !a.hidden && a.offsetParent)); }
-  if (IOS && !/[?&]frame=1/.test(q)) setTimeout(function () { if (!document.getElementById('fr') && !shown()) { put('p_boot', null); put('p_html', null); go(); } }, 9000);
+  if (IOS && !/[?&]frame=1/.test(q)) setTimeout(function () { if (!document.getElementById('fr') && !shown()) { put('p_boot', null); put('p_html', null); go(); } }, 40000);
   if (/[?&]direct=1/.test(q)) { put('p_mode', null); put('p_boot', null); }
   var ok = typeof Proxy === 'function' && typeof fetch === 'function' && typeof Promise === 'function' && typeof DOMParser === 'function' && window.google && google.script;
-  var pm = Number(get('p_mode')) || 0, framed = pm && Date.now() - pm < 3 * 864e5;   // a phone that needed the frame tries the fast way again after 3 days
+  var pm = Number(get('p_mode')) || 0, framed = !IOS && pm && Date.now() - pm < 3 * 864e5;   // a phone that needed the frame tries the fast way again after 3 days
   if (/[?&]frame=1/.test(q) || framed || !ok || get('p_boot')) { frame(); return; }
 
   function boot(html) {
@@ -88,11 +89,16 @@
       setTimeout(function () { if (document.getElementById('b1') || document.querySelector('form, main, header')) put('p_boot', null); else frame(); }, 2500);
     } catch (e) { frame(); }
   }
-  function fresh() { return fetch(EXEC + '?raw=1', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { if (t.indexOf('<html') < 0) throw new Error('bad page'); return t; }); }
+  function fresh() {
+    var V = window.chgVia, get1 = function (u, ms) { return (V ? V.tfetch(u + '?raw=1', { cache: 'no-store' }, ms) : fetch(u + '?raw=1', { cache: 'no-store' })).then(function (r) { return r.text(); }).then(function (t) { if (t.indexOf('<html') < 0) throw new Error('bad page'); return t; }); };
+    if (!V) return get1(EXEC);
+    if (V.via() === V.px) return get1(V.px, 45000);
+    return get1(EXEC, 8000).catch(function () { dbg('google blocked, using go-between'); put('p_via', 'px'); return get1(V.px, 45000); });
+  }
   var saved = get('p_html');
   if (saved) { boot(saved); fresh().then(function (t) { if (t !== saved) put('p_html', t); }).catch(function () {}); }
   else {
-    var slow = setTimeout(frame, 15000);
+    var slow = setTimeout(frame, 50000);
     fresh().then(function (t) { clearTimeout(slow); put('p_html', t); if (!document.getElementById('fr')) boot(t); }).catch(function () { clearTimeout(slow); frame(); });
   }
 })();

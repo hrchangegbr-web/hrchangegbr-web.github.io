@@ -3,6 +3,23 @@
    from this phone's last copy and refresh themselves a moment later. */
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
+  /* Some iPhones block any call to Google from this site. Those phones talk to the portal through the
+     company's go-between address instead; the choice is remembered on the phone. */
+  var PX = 'https://change-portal-api.vercel.app/api/p';
+  function via() { try { return localStorage.getItem('p_via') === 'px' ? PX : EXEC; } catch (e) { return EXEC; } }
+  function tfetch(u, o, ms) {
+    return new Promise(function (ok, no) {
+      var done = false, t = setTimeout(function () { if (!done) { done = true; no(new Error('timeout')); } }, ms);
+      fetch(u, o).then(function (r) { if (!done) { done = true; clearTimeout(t); ok(r); } }, function (e) { if (!done) { done = true; clearTimeout(t); no(e); } });
+    });
+  }
+  /* reads may switch to the go-between if Google does not answer; saves never retry, so nothing is sent twice */
+  function call(body, safe) {
+    var u = via(), o = { method: 'POST', body: body };
+    if (u === PX || !safe) return tfetch(u, o, 45000);
+    return tfetch(u, o, 8000).catch(function () { try { localStorage.setItem('p_via', 'px'); } catch (e) {} return tfetch(PX, o, 45000); });
+  }
+  window.chgVia = { exec: EXEC, px: PX, via: via, tfetch: tfetch };
   var READ = /^portal(MyRequests|Inbox|Timeline|ClockStatus|Employees|Me|CanView|HRData|HRPage|CanHR|ReqTargets|Apps|PayMonths|PayBlock|Daily|Profile|ComplaintsMine|ComplaintsAll|Attendance|Resume|ViewAtt|ViewAs|DayTypes)$/;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function clearCache() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('gc_') === 0) localStorage.removeItem(k); }); } catch (e) {} }
@@ -12,7 +29,7 @@
   function dmy(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(s || ''); }
   function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
   function post(name, args) {
-    return fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'call', fn: name, args: args }) })
+    return call(JSON.stringify({ act: 'call', fn: name, args: args }), false)
       .then(function (r) { return r.json(); }, function () { throw new Error('No connection. Check your internet and try again.'); })
       .then(function (d) { if (!d.ok) throw new Error(d.err || 'Something went wrong.'); return d.r === undefined ? null : d.r; });
   }
@@ -52,7 +69,7 @@
           var args = [].slice.call(arguments), read = READ.test(String(name)), key = 'gc_' + String(name) + '_' + JSON.stringify(args), sent = null;
           if (FAST[name]) return fast(String(name), args, ok, fail);
           if (read) { var c = ls(key); if (c !== null) { sent = c; try { if ((name === 'portalMyRequests' || name === 'portalInbox') && !LAST[name]) LAST[name] = JSON.parse(c); } catch (e) {} setTimeout(function () { try { ok && ok(JSON.parse(c)); } catch (e) {} }, 0); } }
-          fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'call', fn: String(name), args: args }) })
+          call(JSON.stringify({ act: 'call', fn: String(name), args: args }), read)
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (!d.ok) { if (read) ls(key, null); if (fail && (sent === null || /session|sign in/i.test(d.err || ''))) fail(new Error(d.err || 'Something went wrong.')); return; }
