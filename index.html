@@ -25,10 +25,18 @@
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function frame() {
+    if (IOS && !/[?&]frame=1/.test(location.search)) { put('p_mode', String(Date.now())); go(); return; }
     put('p_mode', String(Date.now())); put('p_boot', null);
     document.body.innerHTML = '<iframe id="fr" title="Change Employee Portal" allow="geolocation *; clipboard-write *" src="' + EXEC + '"></iframe>';
   }
   var q = location.search;
+  /* Safety net (iPhone): some iPhones block the portal inside another site. If the portal is not on screen
+     after a few seconds, open it directly instead of leaving a white page. ?reset=1 clears this phone's saved copy. */
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function go() { try { location.replace(EXEC); } catch (e) { location.href = EXEC; } }
+  if (/[?&]reset=1/.test(q)) { ['p_html', 'p_mode', 'p_boot'].forEach(function (k) { put(k, null); }); try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); }); } catch (e) {} }
+  function shown() { var b = document.getElementById('b1'), a = document.getElementById('app'); return !!((b && b.offsetParent) || (a && !a.hidden && a.offsetParent)); }
+  if (IOS && !/[?&]frame=1/.test(q)) setTimeout(function () { if (!document.getElementById('fr') && !shown()) { put('p_boot', null); put('p_html', null); go(); } }, 9000);
   if (/[?&]direct=1/.test(q)) { put('p_mode', null); put('p_boot', null); }
   var ok = typeof Proxy === 'function' && typeof fetch === 'function' && typeof Promise === 'function' && typeof DOMParser === 'function' && window.google && google.script;
   var pm = Number(get('p_mode')) || 0, framed = pm && Date.now() - pm < 3 * 864e5;   // a phone that needed the frame tries the fast way again after 3 days
