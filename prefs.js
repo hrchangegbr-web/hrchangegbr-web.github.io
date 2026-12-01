@@ -1,4 +1,4 @@
-/* Change portal preferences v5: Light / Dark mode, عربي / English, and the neon month picker.
+/* Change portal preferences v6: Light / Dark mode, عربي / English, and the neon month picker.
    Loaded by the portal page. Each person's choice is remembered on their own phone/computer. */
 (function () {
   if (window.__ptPrefs) return; window.__ptPrefs = 1;
@@ -254,7 +254,17 @@
   /* ---------------- the two switches ---------------- */
   function mk(id, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'out'; b.id = id; b.addEventListener('click', fn); return b; }
   function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; LS.set('pt_theme', theme); applyTheme(); }
-  function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; LS.set('pt_lang', lang); applyLang(); }
+  /* the server remembers each person's language, so reminders (clock in / out) arrive in the same language */
+  var langSent = '';
+  function syncLang() {
+    try {
+      var r = window.__chgLast, t = r && r.token; if (!t || !(window.google && google.script && google.script.run)) return;
+      var key = t + '|' + lang; if (langSent === key) return; langSent = key;
+      google.script.run.withFailureHandler(function () { langSent = ''; }).portalSetLang(t, lang);
+    } catch (e) {}
+  }
+  setInterval(syncLang, 4000);
+  function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; LS.set('pt_lang', lang); applyLang(); syncLang(); }
   var fix = null;
   function paintSwitches() {
     [].slice.call(document.querySelectorAll('.pt-th')).forEach(function (b) { b.textContent = theme === 'dark' ? '☀️' : '🌙'; b.title = theme === 'dark' ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', b.title); });
