@@ -6,6 +6,42 @@
   var READ = /^portal(MyRequests|Inbox|Timeline|ClockStatus|Employees|Me|CanView|HRData|HRPage|CanHR|ReqTargets|Apps|PayMonths|PayBlock|Daily|Profile|ComplaintsMine|ComplaintsAll|Attendance|Resume|ViewAtt|ViewAs|DayTypes)$/;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function clearCache() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('gc_') === 0) localStorage.removeItem(k); }); } catch (e) {} }
+  /* Requests, cancelling and approvals show on screen the moment the button is pressed; the server
+     confirms a second or two later. If the server refuses, the screen goes back and the message shows. */
+  var LAST = {}, FAST = { portalRequest: 1, portalDecide: 1, portalCancel: 1 };
+  function dmy(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(s || ''); }
+  function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  function post(name, args) {
+    return fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'call', fn: name, args: args }) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('No connection. Check your internet and try again.'); })
+      .then(function (d) { if (!d.ok) throw new Error(d.err || 'Something went wrong.'); return d.r === undefined ? null : d.r; });
+  }
+  function fast(name, args, ok, fail) {
+    var src = name === 'portalDecide' ? 'portalInbox' : 'portalMyRequests', before = LAST[src], guess = null, q = args[1];
+    if (name === 'portalCancel' && /^tmp/.test(String(args[1]))) { if (fail) setTimeout(function () { fail(new Error('Still sending this request, try again in a second.')); }, 0); return; }
+    if (name === 'portalRequest' && Array.isArray(before) && q && !q.for) {
+      var t = new Date(), today = ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2) + '/' + t.getFullYear();
+      guess = [{ id: 'tmp' + Date.now(), sub: today, type: q.type, from: dmy(q.from), to: dmy(q.to || q.from), t1: q.t1 || '', t2: q.t2 || '', days: '', st: 'Sending…', waiting: '', note: '', alt: '', linked: '', flag: '', log: '' }].concat(before);
+    }
+    if (name === 'portalCancel' && Array.isArray(before)) guess = clone(before).map(function (r) { if (r.id === args[1]) { r.st = 'Cancelled'; r.alt = ''; } return r; });
+    if (name === 'portalDecide' && before && before.rows) { guess = clone(before); guess.rows.forEach(function (r) { if (r.id === args[1]) { r.st = args[2] ? 'Approved' : 'Rejected'; r.canAct = false; r.waiting = ''; } }); }
+    var shown = false;
+    if (guess && ok) { shown = true; LAST[src] = guess; try { ok(guess); } catch (e) {} }
+    post(name, args).then(function (r) {
+      if (name === 'portalDecide') LAST.portalInbox = r; else if (!(name === 'portalRequest' && q && q.for)) LAST.portalMyRequests = r;
+      if (!shown) { ok && ok(r); return; }
+      /* refresh the list quietly so a form the person already started is not cleared */
+      try { if (name === 'portalDecide' && window.renderInbox) renderInbox(r); else if (name !== 'portalDecide' && window.renderReq) renderReq(r); else ok && ok(r); } catch (e) {}
+    }, function (e) {
+      if (shown) {
+        LAST[src] = before;
+        try { if (name === 'portalDecide' && window.renderInbox) renderInbox(before); else if (window.renderReq) renderReq(before); } catch (x) {}
+        if (name === 'portalRequest' && q) { try { window.rqOpen && rqOpen(true); var set = function (id, v) { var el = document.getElementById(id); if (el && v != null) el.value = v; }; set('rqt', q.type); window.rqMode && rqMode(); set('rqa', q.from); set('rqb', q.to); set('rq1', q.t1); set('rq2', q.t2); } catch (x) {} }
+        if (name === 'portalDecide') { var m = document.getElementById('ibmsg'); if (m) { m.hidden = false; m.textContent = e.message; } }
+      }
+      if (fail) try { fail(e); } catch (x) {}
+    });
+  }
   function runner(ok, fail) {
     return new Proxy({}, {
       get: function (_, name) {
@@ -14,13 +50,14 @@
         if (name === 'withUserObject') return function () { return runner(ok, fail); };
         return function () {
           var args = [].slice.call(arguments), read = READ.test(String(name)), key = 'gc_' + String(name) + '_' + JSON.stringify(args), sent = null;
-          if (read) { var c = ls(key); if (c !== null) { sent = c; setTimeout(function () { try { ok && ok(JSON.parse(c)); } catch (e) {} }, 0); } }
+          if (FAST[name]) return fast(String(name), args, ok, fail);
+          if (read) { var c = ls(key); if (c !== null) { sent = c; try { if ((name === 'portalMyRequests' || name === 'portalInbox') && !LAST[name]) LAST[name] = JSON.parse(c); } catch (e) {} setTimeout(function () { try { ok && ok(JSON.parse(c)); } catch (e) {} }, 0); } }
           fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'call', fn: String(name), args: args }) })
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (!d.ok) { if (read) ls(key, null); if (fail && (sent === null || /session|sign in/i.test(d.err || ''))) fail(new Error(d.err || 'Something went wrong.')); return; }
               var s = JSON.stringify(d.r === undefined ? null : d.r);
-              if (read) { if (s.length < 900000) ls(key, s); }
+              if (read) { if (s.length < 900000) ls(key, s); if (name === 'portalMyRequests' || name === 'portalInbox') LAST[name] = d.r; }
               if (s !== sent && ok) ok(d.r);
             })
             .catch(function (e) { if (sent === null && fail) fail(new Error('No connection. Check your internet and try again.')); });
