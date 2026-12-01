@@ -6,6 +6,14 @@
   var M = { n: 'neutral_front', h: 'happy', s: 'surprised', a: 'annoyed', w: 'worried', d: 'determined', t: 'tq' };
   var el, img, cup, bub, bar, inp, timer, loop, info = null, rec = null, last = Date.now(), nudged = false, pre = 'b_', coffeeUntil = 0, busy = false, tx, notes, tea, hasSit = false, sitting = false, keepBub = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  /* anyone can hide the character (x on the question bar) and bring it back from the small round button */
+  var opn = null;
+  (function () { var c = document.createElement('style'); c.textContent = 'html.mc-off #mc,html.mc-off #mq,html.mc-off #mcb{display:none!important}#mq button.mqx{width:26px;height:26px;background:transparent;color:#9a9a9a;font-size:20px;line-height:1}#mcopen{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;border:1px solid var(--line,#e5e5e5);background:var(--card,#fff);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:0;overflow:hidden;z-index:9988;cursor:pointer}#mcopen[hidden]{display:none!important}#mcopen img{width:100%;height:150%;object-fit:cover;object-position:50% 8%;display:block;pointer-events:none}'; (document.head || document.documentElement).appendChild(c); })();
+  function mcOff(on) {
+    document.documentElement.classList.toggle('mc-off', !!on); ls('mc_off', on ? '1' : '0');
+    if (on && bub) { bub.hidden = true; keepBub = false; }
+    if (opn) { opn.hidden = !(on && el && !el.hidden); var im = opn.querySelector('img'); if (im) im.src = B + pre + 'happy.png?v=18'; }
+  }
   function f() { return pre === ''; }
   function g(m, fe) { return f() ? fe : m; }
   var AR_N = { walid: 'وليد', salma: 'سلمى', ali: 'علي', hadeer: 'هدير', bahaa: 'بهاء', yasmin: 'ياسمين', rahma: 'رحمة', doria: 'دوريا', ziad: 'زياد', lujain: 'لُجين', maryam: 'مريم', aya: 'آية', mazen: 'مازن', momen: 'مؤمن', hajar: 'هاجر', asim: 'عاصم', asmaa: 'أسماء', asma: 'أسماء', habiba: 'حبيبة', nourhan: 'نورهان', youssef: 'يوسف', ferial: 'فريال', ahmed: 'أحمد', mustafa: 'مصطفى', arwa: 'أروى', jamal: 'جمال', iyad: 'إياد', anthony: 'أنطوني', anas: 'أنس', amira: 'أميرة', islam: 'إسلام', rawan: 'روان', narmin: 'نرمين', mohamed: 'محمد', muhammad: 'محمد', marwa: 'مروة', hind: 'هند', karim: 'كريم', nada: 'ندى', shrouq: 'شروق' };
@@ -569,8 +577,12 @@
     xb.onclick = function (e) { e.stopPropagation(); closeBub(); };
     bub.append(tx, xb);
     bar = document.createElement('form'); bar.id = 'mq'; bar.hidden = true;
-    bar.innerHTML = '<input type="text" enterkeyhint="send" autocomplete="off" dir="auto"><button type="submit" aria-label="Send">➤</button>';
+    bar.innerHTML = '<input type="text" enterkeyhint="send" autocomplete="off" dir="auto"><button type="submit" aria-label="Send">➤</button><button type="button" class="mqx" aria-label="Hide" title="اخفي">×</button>';
     inp = bar.querySelector('input');
+    bar.querySelector('.mqx').onclick = function (e) { e.preventDefault(); e.stopPropagation(); mcOff(true); };
+    opn = document.createElement('button'); opn.type = 'button'; opn.id = 'mcopen'; opn.hidden = true; opn.setAttribute('aria-label', 'Show assistant');
+    opn.innerHTML = '<img alt="" draggable="false">'; opn.onclick = function () { mcOff(false); };
+    document.body.append(opn);
     bar.onsubmit = function (e) { e.preventDefault(); ask(); };
     document.body.append(bub, bar, el);
 
@@ -616,7 +628,7 @@
   var oldOn = window.chgChatOn, oldOff = window.chgChatOff;
   window.chgChatOn = function (r) {
     try { oldOn && oldOn(r); } catch (e) {}
-    build(); rec = r; el.hidden = false; bar.hidden = false;
+    build(); rec = r; el.hidden = false; bar.hidden = false; mcOff(ls('mc_off') === '1');
     function tod() { var h = new Date().getHours(); el.classList.toggle('morning', h >= 6 && h < 12); el.classList.toggle('night', h >= 20 || h < 6); }
     tod(); setInterval(tod, 600000);
     function hi() {
@@ -632,7 +644,7 @@
       else if (hr >= 20 || hr < 6) say('h', 'مساء الفل' + n + ' 🌙 هاااه 🥱 ' + g('لسه صاحي؟', 'لسه صاحية؟'), 5500, 'yawn');
       else say('h', 'مساء الفل' + n + ' 👋', 5000, 'jump');
     }
-    call('portalChatInfo', [r.token]).then(function (i) { info = i; pre = i && i.g === 'f' ? '' : 'b_'; hi(); if (i && i.al) alertsOn(); }, hi);
+    call('portalChatInfo', [r.token]).then(function (i) { info = i; pre = i && i.g === 'f' ? '' : 'b_'; if (opn) opn.querySelector('img').src = B + pre + 'happy.png?v=18'; hi(); if (i && i.al) alertsOn(); }, hi);
     clearInterval(loop);
     loop = setInterval(function () {
       if (coffeeUntil && Date.now() > coffeeUntil) { coffeeUntil = 0; coffee(false); }
@@ -649,7 +661,7 @@
   window.chgChatOff = function () {
     try { oldOff && oldOff(); } catch (e) {}
     clearInterval(loop); stroll(false); info = null; rec = null; coffee(false);
-    if (el) { el.hidden = true; bub.hidden = true; bar.hidden = true; inp.value = ''; }
+    if (el) { el.hidden = true; bub.hidden = true; bar.hidden = true; inp.value = ''; } if (opn) opn.hidden = true;
   };
   /* ---------- HR only: the official record of anyone who tried to get other people's pay ---------- */
   var AL = null, alObs = null;
