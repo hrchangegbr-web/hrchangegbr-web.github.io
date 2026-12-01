@@ -24,7 +24,8 @@
     'html.pt-dark img:not(.logo){filter:none}' +
     'html[dir=rtl] .att td,html[dir=rtl] .att th{text-align:right}' +
     /* the top bar (menu, back, sign out) stays on screen while scrolling */
-    '#app>.top{position:sticky;top:0;z-index:40;background:var(--bg);padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);transition:border-color .2s}' +
+    '#app>.top{position:sticky;top:0;z-index:40;background:var(--bg);padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;transition:border-color .2s}' +
+    '#app>.top::before{content:"";position:absolute;top:0;bottom:0;left:-24px;right:-24px;background:var(--bg);z-index:-1;pointer-events:none}' +
     '#app>.top.pt-stuck{border-bottom:1px solid var(--line)}#ptfix[hidden]{display:none!important}';
   (document.head || document.documentElement).appendChild(base);
 
