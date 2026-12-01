@@ -8,7 +8,7 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   /* anyone can hide the character (x on the question bar) and bring it back from the small round button */
   var opn = null;
-  (function () { var c = document.createElement('style'); c.textContent = 'html.mc-off #mc,html.mc-off #mq,html.mc-off #mcb{display:none!important}#mq button.mqx{width:26px;height:26px;background:transparent;color:#9a9a9a;font-size:20px;line-height:1}#mcopen{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;border:1px solid var(--line,#e5e5e5);background:var(--card,#fff);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:0;overflow:hidden;z-index:9988;cursor:pointer}#mcopen[hidden]{display:none!important}#mcopen img{width:100%;height:150%;object-fit:cover;object-position:50% 8%;display:block;pointer-events:none}'; (document.head || document.documentElement).appendChild(c); })();
+  (function () { var c = document.createElement('style'); c.textContent = 'html.mc-off #mc,html.mc-off #mq,html.mc-off #mcb{display:none!important}#mq button.mqx{width:26px;height:26px;background:transparent;color:#9a9a9a;font-size:20px;line-height:1}#mcopen{position:fixed;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;border:1px solid var(--line,#e5e5e5);background:var(--card,#fff);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:0;overflow:hidden;z-index:9988;cursor:pointer}#mcopen[hidden]{display:none!important}#mcopen img{width:100%;height:150%;object-fit:cover;object-position:50% 8%;display:block;pointer-events:none}'; (document.head || document.documentElement).appendChild(c); })();
   function mcOff(on) {
     document.documentElement.classList.toggle('mc-off', !!on); ls('mc_off', on ? '1' : '0');
     if (on && bub) { bub.hidden = true; keepBub = false; }
@@ -581,8 +581,31 @@
     inp = bar.querySelector('input');
     bar.querySelector('.mqx').onclick = function (e) { e.preventDefault(); e.stopPropagation(); mcOff(true); };
     opn = document.createElement('button'); opn.type = 'button'; opn.id = 'mcopen'; opn.hidden = true; opn.setAttribute('aria-label', 'Show assistant');
-    opn.innerHTML = '<img alt="" draggable="false">'; opn.onclick = function () { mcOff(false); };
+    opn.innerHTML = '<img alt="" draggable="false">';
     document.body.append(opn);
+    /* the little circle can be dragged anywhere; a short tap brings the character back */
+    (function () {
+      var sx, sy, ox, oy, mv = false, dn = false;
+      var place = function (x, y) {
+        x = Math.max(4, Math.min(innerWidth - opn.offsetWidth - 4, x)); y = Math.max(4, Math.min(innerHeight - opn.offsetHeight - 4, y));
+        opn.style.left = x + 'px'; opn.style.top = y + 'px'; opn.style.right = 'auto'; opn.style.bottom = 'auto';
+      };
+      try { var sp = JSON.parse(ls('mco_pos') || 'null'); if (sp) setTimeout(function () { place(sp.x * innerWidth, sp.y * innerHeight); }, 0); } catch (e) {}
+      addEventListener('resize', function () { if (opn.style.left) place(parseFloat(opn.style.left), parseFloat(opn.style.top)); });
+      opn.style.touchAction = 'none';
+      opn.addEventListener('pointerdown', function (e) { dn = true; mv = false; sx = e.clientX; sy = e.clientY; var r = opn.getBoundingClientRect(); ox = r.left; oy = r.top; try { opn.setPointerCapture(e.pointerId); } catch (x) {} });
+      opn.addEventListener('pointermove', function (e) {
+        if (!dn) return; var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!mv && Math.abs(dx) + Math.abs(dy) < 7) return;
+        mv = true; place(ox + dx, oy + dy); e.preventDefault();
+      });
+      opn.addEventListener('pointerup', function () {
+        if (!dn) return; dn = false;
+        if (mv) { var r = opn.getBoundingClientRect(); ls('mco_pos', JSON.stringify({ x: r.left / innerWidth, y: r.top / innerHeight })); }
+        else mcOff(false);
+      });
+      opn.addEventListener('pointercancel', function () { dn = false; });
+    })();
     bar.onsubmit = function (e) { e.preventDefault(); ask(); };
     document.body.append(bub, bar, el);
 
