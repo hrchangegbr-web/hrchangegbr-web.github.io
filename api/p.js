@@ -2,6 +2,17 @@
 // so the app talks to this address and it passes everything to the portal server unchanged.
 const EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
 const ALLOW = ['https://hrchangegbr-web.github.io'];
+const crypto = require('crypto');
+// The office network check: the portal server only trusts an address signed with this shared key.
+function sign(body, req) {
+  const key = process.env.CLOCK_SECRET; if (!key) return body;
+  try {
+    const b = JSON.parse(body); if (!b || typeof b !== 'object') return body;
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim(), ts = String(Date.now());
+    b.net = { ip, ts, sig: crypto.createHmac('sha256', key).update(ip + '|' + ts).digest('hex') };
+    return JSON.stringify(b);
+  } catch (e) { return body; }
+}
 
 module.exports = async (req, res) => {
   const o = req.headers.origin || '';
@@ -17,6 +28,7 @@ module.exports = async (req, res) => {
       let body = req.body;
       if (body == null) body = await new Promise((ok) => { let s = ''; req.on('data', (c) => (s += c)); req.on('end', () => ok(s)); });
       if (typeof body !== 'string') body = Buffer.isBuffer(body) ? body.toString('utf8') : JSON.stringify(body);
+      body = sign(body, req);
       r = await fetch(EXEC, { method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
     } else {
       const q = req.url.indexOf('?') >= 0 ? req.url.slice(req.url.indexOf('?')) : '';
