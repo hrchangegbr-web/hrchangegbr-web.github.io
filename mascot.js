@@ -782,3 +782,6 @@
   window.chgMood = say;
   if (window.__chgLast) { try { window.chgChatOn(window.__chgLast); } catch (e) {} }
 })();
+
+/* Salma (2 Dec): no shaking or bobbing — the characters stay still */
+(function () { var st = document.createElement("style"); st.textContent = "#mc,#mc *,#mc *::before,#mc *::after,#mcopen,#mcopen *{animation:none!important}"; (document.head || document.documentElement).appendChild(st); })();
