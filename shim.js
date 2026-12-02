@@ -92,27 +92,76 @@
     await OS.init({ appId: 'c42c835b-0cae-4106-a00c-19e0771f779e', safari_web_id: 'web.onesignal.auto.162dc776-ab2c-42c2-8206-1135116280d4', serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' } });
   });
   var linked = null;
-  function bar(on) {
+  /* What this phone can do with notifications:
+     ok      – can ask for permission now (Android, desktop, iPhone app from the Home Screen)
+     ios_add – iPhone 16.4+ opened in Safari: must be added to the Home Screen first
+     ios_old – iPhone older than 16.4: Apple does not allow web notifications
+     inapp   – opened inside WhatsApp / Facebook / Instagram: must open in the phone's browser
+     denied  – the person blocked notifications before
+     on      – already on */
+  function iosVer() { var m = /OS (\d+)_(\d+)/.exec(navigator.userAgent); return m ? Number(m[1]) + Number(m[2]) / 100 : 0; }
+  function nState() {
+    var ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)/.test(ua)) return 'inapp';
+    if (ios) { var v = iosVer(); if (v && v < 16.04) return 'ios_old'; if (!standalone) return 'ios_add'; }
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) return ios ? 'ios_add' : 'ios_old';
+    if (Notification.permission === 'denied') return 'denied';
+    if (Notification.permission === 'granted') return 'on';
+    return 'ok';
+  }
+  var MSG = {
+    ok: 'فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم',
+    ios_add: 'عشان توصلك الإشعارات على الآيفون: دوس زرار المشاركة ⬆️ تحت، وبعدين «إضافة إلى الشاشة الرئيسية»، وافتح البورتال من الأيقونة الجديدة.',
+    ios_old: 'الإشعارات محتاجة تحديث الآيفون لـ iOS 16.4 أو أحدث (الإعدادات ← عام ← تحديث البرنامج).',
+    inapp: 'إنت فاتح البورتال من جوه تطبيق تاني. افتحه من Chrome أو Safari عشان الإشعارات تشتغل.',
+    denied: 'الإشعارات مقفولة عندك. افتحها من إعدادات المتصفح: علامة القفل 🔒 جنب اللينك ← الإشعارات ← سماح. (على الآيفون: الإعدادات ← الإشعارات ← Change)'
+  };
+  function subscribe(OS) {
+    try { if (OS && OS.User && OS.User.PushSubscription && !OS.User.PushSubscription.optedIn) OS.User.PushSubscription.optIn(); } catch (e) {}
+  }
+  /* must run straight inside the tap, or iPhones refuse to show the permission question */
+  function askNow() {
+    var OS = window.OneSignal;
+    var p = (OS && OS.Notifications && OS.Notifications.requestPermission) ? OS.Notifications.requestPermission() : (window.Notification ? Notification.requestPermission() : null);
+    Promise.resolve(p).then(function () {
+      OneSignalDeferred.push(function (O) { subscribe(O); if (linked) { try { O.login(linked); } catch (e) {} } });
+      setTimeout(function () { var st = nState(); if (st !== 'on') bar(true, st); }, 800);
+    }).catch(function () {});
+  }
+  function bar(on, st) {
+    st = st || 'ok';
     var b = document.getElementById('chg-nb');
     if (!b && on && document.body) {
       b = document.createElement('div'); b.id = 'chg-nb';
-      b.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;z-index:99999;direction:rtl;font:14px -apple-system,Segoe UI,Arial,sans-serif');
-      b.innerHTML = '<span style="flex:1">فعّل الإشعارات عشان يوصلك كل جديد في طلباتك وأجازات التيم</span><button style="border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:#000">تفعيل</button><button style="border:0;border-radius:10px;padding:8px 12px;background:transparent;color:#bbb">بعدين</button>';
-      b.children[1].onclick = function () { bar(false); OneSignalDeferred.push(async function (OS) { try { await OS.Notifications.requestPermission(); } catch (e) {} }); };
-      b.children[2].onclick = function () { bar(false); ls('nbSkip', '1'); };
+      b.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 14px;display:none;gap:10px;align-items:center;z-index:99999;direction:rtl;font:14px/1.5 -apple-system,Segoe UI,Arial,sans-serif');
+      b.innerHTML = '<span style="flex:1"></span><button style="border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:#000;white-space:nowrap">تفعيل</button><button style="border:0;border-radius:10px;padding:8px 12px;background:transparent;color:#bbb;white-space:nowrap">بعدين</button>';
+      b.children[1].onclick = function () { bar(false); askNow(); };
+      b.children[2].onclick = function () { bar(false); ls('nbSkip', String(Date.now())); };
       document.body.appendChild(b);
     }
-    if (b) b.style.display = on ? 'flex' : 'none';
+    if (!b) return;
+    if (on) { b.children[0].textContent = MSG[st] || MSG.ok; b.children[1].style.display = st === 'ok' ? '' : 'none'; b.children[2].textContent = st === 'ok' ? 'بعدين' : 'تمام'; }
+    b.style.display = on ? 'flex' : 'none';
   }
+  /* "later" hides the bar for 3 days, then it asks again */
+  function skipped() { var t = Number(ls('nbSkip') || 0); return t > 1 && Date.now() - t < 3 * 864e5; }
   function pushLink(pid) {
     if (linked === pid) return; linked = pid;
     OneSignalDeferred.push(async function (OS) {
       try {
-        if (pid) { await OS.login(pid); if (!OS.Notifications.permission && OS.Notifications.isPushSupported() && !ls('nbSkip')) bar(true); }
-        else { await OS.logout(); bar(false); }
+        if (pid) {
+          await OS.login(pid);
+          var st = nState();
+          if (st === 'on') subscribe(OS);
+          else if (!skipped()) bar(true, st);
+        } else { await OS.logout(); bar(false); }
       } catch (e) {}
     });
+    /* if the notification service could not load (blocked network or old phone) still explain what to do */
+    setTimeout(function () { if (pid && !window.OneSignal) { var st = nState(); if (st !== 'on' && st !== 'ok' && !skipped()) bar(true, st); } }, 8000);
   }
+  window.chgPush = function () { return { state: nState(), ios: iosVer(), linked: !!linked, os: !!window.OneSignal, id: (window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.id) || '' }; };
   window.addEventListener('message', function (e) {
     var o = String(e.origin || '');
     if (o !== location.origin && !/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(o)) return;
