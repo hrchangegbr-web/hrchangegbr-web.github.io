@@ -208,7 +208,10 @@
     if (!root) return;
     if (root.nodeType === 3) { arNode(root); return; }
     if (root.nodeType !== 1 || (root.closest && root.closest(SKIP))) return;
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, L = [];
+    /* hidden parts of the page are skipped now and translated the moment they are shown (much faster switching) */
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: function (x) {
+      if (x.nodeType === 1) return (x !== root && (x.hidden || /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(x.tagName))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+      return NodeFilter.FILTER_ACCEPT; } }), n, L = [];
     while ((n = w.nextNode())) L.push(n);
     L.forEach(arNode);
     var els = [].slice.call(root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : []);
@@ -224,13 +227,15 @@
   function arNode(n) {
     var p = n.parentNode; if (!p || (p.closest && p.closest(SKIP))) return;
     var v = n.nodeValue, x = tr(v); if (!x) return;
+    /* a choice in a list keeps its English value, so what is sent to the server never changes with the language */
+    if (p.tagName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', v.trim());
     if (!orig.has(n)) { orig.set(n, v); touched.push(n); }
     var lead = v.match(/^\s*/)[0], tail = v.match(/\s*$/)[0];
     var nv = lead + x + tail; if (nv !== v) { busy = true; n.nodeValue = nv; busy = false; }
   }
   function enBack() {
     busy = true;
-    touched.forEach(function (n) { if (orig.has(n)) n.nodeValue = orig.get(n); });
+    touched.forEach(function (n) { if (n.isConnected && orig.has(n)) n.nodeValue = orig.get(n); });
     touched = []; orig = new WeakMap();
     ['placeholder', 'aria-label', 'title'].forEach(function (a) {
       [].slice.call(document.querySelectorAll('[data-pt-' + a + ']')).forEach(function (e) { e.setAttribute(a, e.getAttribute('data-pt-' + a)); e.removeAttribute('data-pt-' + a); });
@@ -268,7 +273,7 @@
     } catch (e) {}
   }
   setInterval(syncLang, 4000);
-  function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; LS.set('pt_lang', lang); applyLang(); syncLang(); }
+  function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; LS.set('pt_lang', lang); paintSwitches(); setTimeout(function () { applyLang(); syncLang(); }, 0); }
   var fix = null;
   function paintSwitches() {
     [].slice.call(document.querySelectorAll('.pt-th')).forEach(function (b) { b.textContent = theme === 'dark' ? '☀️' : '🌙'; b.title = theme === 'dark' ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', b.title); });
@@ -296,6 +301,7 @@
   var busy = false, pend = [], qTimer = 0, cssDirty = false;
   function flush() {
     qTimer = 0; var L = pend; pend = [];
+    if (touched.length > 4000) touched = touched.filter(function (n) { return n.isConnected; });
     placeSwitches();
     L.forEach(function (n) { if (lang === 'ar') arText(n); if (theme === 'dark' && n.nodeType === 1) darkInline(n); neon(n.nodeType === 1 ? n : n.parentNode); });
     neon(document); markTl();
