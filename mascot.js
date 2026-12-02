@@ -350,6 +350,116 @@
     say('s', 'هاه؟ 🤔 ' + g('مش فاهمك', 'مش فاهماكي') + '…\n' + g('جرّب', 'جرّبي') + ' تسأل' + g('', 'ي') + ' مثلاً:\n• رصيدي كام؟\n• آخر طلب ليا؟\n• اتأخرت كام مرة؟\n• سجلت حضور النهارده؟', 9000, 'huh', true);
   }
   function local(t) { var it = INTENTS.filter(function (x) { return x.test ? x.test(t) : x.re.test(t); })[0]; return it ? it.go(t) : Promise.resolve(null); }
+  /* ================= answers read only from this person's own portal data (what their own pages show) ================= */
+  function n2(v) { var x = Number(v); return isNaN(x) ? 0 : Math.round(x * 100) / 100; }
+  function balNow() {
+    var b = (rec && rec.bal) || {};
+    if (b.anEarned == null && b.an == null) return null;
+    var an = n2(b.anEarned) - n2(b.an), ca = n2(b.caEarned) - n2(b.ca);
+    var card = document.querySelectorAll('#bal b');   // the cards on the page win if they are there
+    if (card.length >= 2) { var a1 = parseFloat(digits(card[0].textContent)), c1 = parseFloat(digits(card[1].textContent)); if (!isNaN(a1)) an = a1; if (!isNaN(c1)) ca = c1; }
+    return { an: n2(an), ca: n2(ca), tot: n2(an + ca), usedAn: n2(b.an), usedCa: n2(b.ca), frozen: !!b.frozen };
+  }
+  var PROF = null;
+  function prof() { if (PROF) return Promise.resolve(PROF); return call('portalProfile', [tok(), '']).then(function (p) { PROF = typeof p === 'string' ? JSON.parse(p) : p; return PROF; }); }
+  function profRow(p, re) {
+    var out = null;
+    [].concat((p && p.sections) || []).forEach(function (sec) { var R = (sec && (sec.rows || sec.items || sec.fields)) || []; R.forEach(function (r) { var k = Array.isArray(r) ? r[0] : (r.label || r.k || r.name), v = Array.isArray(r) ? r[1] : (r.value || r.v); if (!out && re.test(String(k || ''))) out = String(v == null ? '' : v); }); });
+    return out;
+  }
+  function payFor(t) {   // the month the person means; the open month counts too
+    var P = (rec && rec.pay || []).filter(function (p) { return p && p.key; }); if (!P.length) return null;
+    t = digits(t);
+    for (var i = 0; i < 12; i++) if (MONTHS[i].test(t)) { var m = P.filter(function (p) { return +String(p.key).split('-')[1] === i + 1; }).pop(); return m || { miss: true }; }
+    if (/اللي فات|الماضي|last month|previous/.test(t)) return P.filter(function (p) { return !p.open; }).pop() || { miss: true };
+    return P.filter(function (p) { return p.open; }).pop() || P[P.length - 1];
+  }
+  function lockedMsg(p) { return ['d', 'تفاصيل مرتب ' + mName(p) + ' محمية بالباسورد 🔒\n' + g('افتح', 'افتحي') + ' Pay details ' + g('واكتب', 'واكتبي') + ' الباسورد بتاعك، وبعدها ' + g('اسألني', 'اسأليني') + ' تاني وأنا أقولك الأرقام.']; }
+  function openMsg(p) { return ['d', 'شهر ' + mName(p) + ' لسه مفتوح (' + (p.frm || '') + ' لـ ' + (p.to || '') + ')، والمرتب بيظهر في Pay details أول ما الشهر يتقفل.']; }
+  function attFor(key) { return call('portalAttendance', [tok(), key]); }
+  function keyForDate(d) {   // which attendance month holds this day (months run 28th → 27th)
+    var P = (rec && rec.pay || []).filter(function (p) { return p && p.key; });
+    var hit = P.filter(function (p) { var a = String(p.atFrom || p.frm || '').split('/'), b = String(p.atTo || p.to || '').split('/'); if (a.length < 3 || b.length < 3) return false; var x = new Date(+a[2], +a[1] - 1, +a[0]), y = new Date(+b[2], +b[1] - 1, +b[0], 23, 59); return d >= x && d <= y; })[0];
+    return hit ? hit.key : (P[P.length - 1] || {}).key;
+  }
+  function dmy(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  var DAYREF = /امبارح|النهارده|انهارده|بكره|اول امبارح|يوم\s*\d|\d{1,2}\s*[\/\-]\s*\d{1,2}|الحد|الاحد|الاتنين|الاثنين|التلات|الثلاثاء|الاربع|الخميس|الجمعه|السبت|yesterday|today/;
+  var DATA_INTENTS = [
+    /* one day's attendance: came in, left, hours, late */
+    { test: function (t) { return DAYREF.test(digits(t)) && /(حضور|وصلت|جيت|دخلت|بصمت|سجلت|انصراف|مشيت|روحت|خرجت|ساعات|ساعه|اشتغلت|اتاخرت|تاخير|متاخر|late|clock|hours)/.test(t) && !/(مين|حد |who)/.test(t); }, go: function (t) {
+        var dd = targetDays(t.replace(/^اول امبارح/, ''))[0]; if (/اول امبارح/.test(t)) { dd = new Date(); dd.setDate(dd.getDate() - 2); }
+        var key = keyForDate(dd); if (!key) return Promise.resolve(null);
+        return attFor(key).then(function (a) {
+          var r = ((a && a.rows) || []).filter(function (x) { return x.d === dmy(dd); })[0], lab = DAYS[dd.getDay()] + ' ' + dmy(dd);
+          if (!r) return ['d', 'مفيش بيانات حضور ليوم ' + lab + ' في صفحتك.'];
+          if (/weekend|holiday/i.test(r.type) && !r.inn) return ['h', lab + ': ' + (/holiday/i.test(r.type) ? 'أجازة رسمية' : 'ويك إند') + ' 😎'];
+          if (r.leave && !r.inn) return ['h', lab + ': ' + typeAr(r.leave)];
+          if (!r.inn && !r.out) return ['w', lab + ': مفيش بصمة حضور ولا انصراف متسجلة.'];
+          var L = [lab + ':'];
+          L.push('• حضور: ' + (r.inn || '—')); L.push('• انصراف: ' + (r.out || (dmy(dd) === dmy(new Date()) ? g('لسه مسجلتش', 'لسه مسجلتيش') : '—')));
+          if (r.hrs) L.push('• ساعات الشغل: ' + r.hrs);
+          L.push('• تأخير: ' + (r.late && r.late !== '0' ? r.late + ' دقيقة' : 'مفيش'));
+          if (r.early && r.early !== '0') L.push('• خروج بدري: ' + r.early + ' دقيقة');
+          if (r.leave) L.push('• ' + typeAr(r.leave));
+          return ['h', L.join('\n')];
+        });
+      } },
+    /* leave balance — exactly the Leave balance cards */
+    { test: function (t) { return !/(اذن|اذونات|permission|سماح|مين|who)/.test(t) && !HOW.test(t) && /(رصيد|اعتيادي|اعتيادى|عارض|balance|فاضل|باقي|متبقي|left|اخدت|خدت|استخدمت|استهلكت|used|taken)/.test(t) && /(رصيد|اجاز|اعتيادي|عارض|يوم|ايام|leave|balance|vacation)/.test(t); }, go: function (t) {
+        var b = balNow(); if (!b) return Promise.resolve(null);
+        var fz = b.frozen ? '\n(الرصيد متجمد لحد ما فترة الاختبار تخلص)' : '';
+        if (/(اخدت|خدت|استخدمت|استهلكت|used|taken)/.test(t)) return Promise.resolve(['h', g('خدت', 'خدتي') + ' السنة دي:\n• اعتيادي: ' + b.usedAn + ' يوم\n• عارضة: ' + b.usedCa + ' يوم']);
+        if (/اعتيادي|اعتيادى|annual/.test(t) && !/عارض|casual/.test(t)) return Promise.resolve([b.an > 0 ? 'h' : 'w', 'فاضلك ' + b.an + ' يوم اعتيادي' + fz]);
+        if (/عارض|casual/.test(t) && !/اعتيادي|annual/.test(t)) return Promise.resolve([b.ca > 0 ? 'h' : 'w', 'فاضلك ' + b.ca + ' يوم عارضة' + fz]);
+        return Promise.resolve([b.tot > 0 ? 'h' : 'w', 'رصيد أجازاتك:\n• اعتيادي: ' + b.an + ' يوم\n• عارضة: ' + b.ca + ' يوم\n• الإجمالي: ' + b.tot + ' يوم' + fz]);
+      } },
+    /* permissions this month — exactly the Permissions box */
+    { test: function (t) { return /(اذن|اذونات|permission)/.test(t) && !HOW.test(t) && !/(مين|who)/.test(t); }, go: function () {
+        var P = (rec && rec.perm) || null; if (!P) return Promise.resolve(null);
+        var used = (P.rows || []).length, free = Number(P.free) || 0, left = Math.max(free - used, 0);
+        return Promise.resolve([left ? 'h' : 'w', 'الأذونات (' + (P.from || '') + ' لـ ' + (P.to || '') + '):\n• ' + g('استخدمت', 'استخدمتي') + ': ' + used + '\n• فاضلك: ' + left + ' من ' + free + ' ببلاش' + ((P.rows || []).length ? '\n' + P.rows.slice(-3).map(function (r) { return '• ' + (r.d || r[0] || '') + ' ' + (r.t1 || r.inn || '') + (r.t2 || r.out ? '–' + (r.t2 || r.out) : ''); }).join('\n') : '')]);
+      } },
+    /* grace minutes */
+    { test: function (t) { return /(سماح|grace)/.test(t); }, go: function () {
+        return attFor(keyForDate(new Date())).then(function (a) { var r = ((a && a.rows) || []).filter(function (x) { return x.left !== '' && x.left != null; }).pop(); return r ? ['h', 'فاضلك ' + r.left + ' دقيقة سماح الشهر ده'] : null; });
+      } },
+    /* deductions: the open month from the Attendance Statement, a closed month from Pay details */
+    { test: function (t) { return /(اتخصم|خصم|خصومات|جزاء|deduct)/.test(t) && !HOW.test(t); }, go: function (t) {
+        var p = payFor(t); if (!p) return Promise.resolve(null); if (p.miss) return Promise.resolve(noPay({}));
+        if (p.open) return attFor(p.key).then(function (a) {
+          var d = n2(a && a.ded), rows = ((a && a.rows) || []).filter(function (r) { return r.ded && r.ded !== '0'; });
+          if (!d && !rows.length) return ['h', 'مفيش أيام خصم في ' + mName(p) + ' لحد دلوقتي 👏'];
+          return ['w', 'أيام الخصم في ' + mName(p) + ': ' + d + '\n' + rows.slice(-4).map(function (r) { return '• ' + r.d + ': ' + r.ded + (r.note ? ' (' + r.note + ')' : ''); }).join('\n')];
+        });
+        if (p.locked) return Promise.resolve(lockedMsg(p));
+        return Promise.resolve(Number(p.ded) ? ['w', 'خصومات ' + mName(p) + ': ' + money(p.ded) + (p.dedTxt ? '\nالسبب: ' + p.dedTxt : '')] : ['h', 'مفيش أي خصومات في ' + mName(p) + ' 👏']);
+      } },
+    /* pay figures: never a made-up 0 — locked months ask for the password, open months say so */
+    { test: function (t) { return /(قبضت|استلمت|صافي|هقبض|هاخد كام|payout|received|اوفر ?تايم|اضافي|overtime|سلفه|سلف|advance)/.test(t) && !HOW.test(t) && !/(البيت|home)/.test(t); }, go: function (t) {
+        var p = payFor(t); if (!p) return Promise.resolve(null); if (p.miss) return Promise.resolve(noPay({}));
+        if (/(اوفر ?تايم|اضافي|overtime)/.test(t) && p.open) return attFor(p.key).then(function (a) {
+          var R = ((a && a.rows) || []).filter(function (r) { return r.ot || r.ck || r.fri; });
+          if (!R.length) return ['h', 'مفيش أوفر تايم متسجل في ' + mName(p) + ' لحد دلوقتي'];
+          return ['h', 'الأوفر تايم في ' + mName(p) + ':\n' + R.slice(-6).map(function (r) { return '• ' + r.d + ': ' + [r.ot && ('بصمة ' + r.ot), r.ck && ('Jibble ' + r.ck), r.fri && ('جمعة/سبت ' + r.fri)].filter(Boolean).join(' + '); }).join('\n')];
+        });
+        if (p.open) return Promise.resolve(openMsg(p));
+        if (p.locked) return Promise.resolve(lockedMsg(p));
+        if (/(اوفر ?تايم|اضافي|overtime)/.test(t)) return Promise.resolve(['h', 'الأوفر تايم في ' + mName(p) + ': ' + (p.otH || 0) + ' ساعة = ' + money(p.ot)]);
+        if (/(سلفه|سلف|advance)/.test(t)) return Promise.resolve(['d', Number(p.adv) ? 'السلفة المخصومة في ' + mName(p) + ': ' + money(p.adv) : 'مفيش سلف في ' + mName(p)]);
+        return Promise.resolve(['h', g('قبضت ', 'قبضتي ') + money(p.out) + ' عن ' + mName(p) + (p.frm ? '\n(من ' + p.frm + ' لـ ' + p.to + ')' : '')]);
+      } },
+    /* current salary — the figure on My details */
+    { test: function (t) { return /(مرتب|راتب|salary)/.test(t) && !HOW.test(t) && !/(تاريخ|history|زياد|اتزود)/.test(t); }, go: function (t) {
+        if (/(شهر|يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر|اللي فات|الماضي)/.test(t)) { var p = payFor(t); if (p && !p.miss) { if (p.open) return Promise.resolve(openMsg(p)); if (p.locked) return Promise.resolve(lockedMsg(p)); return Promise.resolve(['h', 'مرتب ' + mName(p) + ' (شامل الزيادات): ' + money(p.salary) + '\nاللي ' + g('قبضته', 'قبضتيه') + ': ' + money(p.out)]); } }
+        return prof().then(function (pr) { var c = (pr && pr.current) || profRow(pr, /current salary|salary now/i); return c ? ['h', 'مرتبك الحالي: ' + c] : null; });
+      } },
+    /* manager / contract / hire / job — from My details */
+    { test: function (t) { return /(مديري|المدير بتاعي|المديره بتاعتي|مين مديري|بتبع مين|تبع مين|reports to|my manager)/.test(t); }, go: function () { return prof().then(function (pr) { var m = profRow(pr, /reports to/i); return m ? ['h', g('انت', 'انتي') + ' بتتبع: ' + m] : ['d', 'مفيش مدير مكتوب في صفحة بياناتك.']; }); } },
+    { test: function (t) { return /(عقد|contract)/.test(t) && !HOW.test(t); }, go: function () { return prof().then(function (pr) { var r = pr && pr.renew; if (r && r.date) return ['h', 'عقدك هيتجدد يوم ' + r.date + (r.days != null ? ' (فاضل ' + r.days + ' يوم)' : '')]; var d = profRow(pr, /renewal|contract end/i); return d ? ['h', 'تجديد العقد: ' + d] : ['d', 'مفيش ميعاد تجديد عقد مكتوب في صفحتك.']; }); } }
+  ];
+  var DATA_RE = /رصيد|اجاز|اعتيادي|عارض|اذن|اذونات|سماح|حضور|انصراف|بصم|وصلت|مشيت|روحت|اتاخر|تاخير|غياب|غبت|خصم|مرتب|راتب|قبض|اوفر|اضافي|سلف|زياد|اتزود|طلب|ريموت|مامور|اختبار|اتعينت|عقد|وظيف|مدير|ساعات|اشتغلت|balance|leave|salary|late|absent|overtime|request|remote|permission|contract/;
+  function localData(t) { var it = DATA_INTENTS.filter(function (x) { return x.test(t); })[0]; return it ? it.go(t) : local(t); }
+
   /* ---------- every portal page this person is allowed to see, read in the background (only column names ever leave the phone) ---------- */
   var VT = null, VTat = 0, VTp = null;
   var NAMES = {
@@ -419,12 +529,10 @@
   }
   function answer(q) {
     var t = norm(q);
-    var data = /مرتب|راتب|قبض|خصم|خصوم|رصيد|زياد|اتزود|سلف|اوفر|تاخير|اتاخر|غياب|غايب|بصم|طلب|اجاز|اذن|salary|balance/.test(t);
-    var self = /(مرتبي|راتبي|رصيدي|خصوماتي|طلبي|طلباتي|سلفتي|اجازتي|ليا|عندي|بتاعي|بتاعتي|قبضت|اتخصملي|اتاخرت|غبت|زدت|اتزودت|بصمت|my |\bi\b|ازاي|ازى|امتي)/.test(t);
-    if (info && info.on && data && !self && !(/مين/.test(t) && /(اجاز|اذن|ريموت|مامور)/.test(t) && !/(طلب|مستني|pending)/.test(t))) return smart(q).then(function (r) { return r || local(t); }, function () { return local(t); });   // maybe about someone else: let the server decide (and refuse if not allowed)
+    if (DATA_RE.test(t)) return localData(t).then(function (r) { if (r || !(info && info.on)) return r; return smart(q).catch(function () { return null; }); }, function () { return null; });
     var words = t.trim().split(/\s+/).filter(String).length;
     var fixedLine = /^(عامل|عامله|عاملين) ايه|^ازيك|^انت مين|^انتي مين|^اسمي ايه|^انا اسمي ايه|الصفحه دي/.test(t.trim());
-    if (info && info.on && words >= 4 && !data && !fixedLine) return smart(q).then(function (r) { return r || local(t); }, function () { return local(t); });   // real conversation: let the smart brain read the whole sentence
+    if (info && info.on && words >= 4 && !fixedLine) return local(t).then(function (r) { return r || smart(q).catch(function () { return null; }); });
     return local(t).then(function (r) {
       if (r || !(info && info.on)) return r;
       return smart(q).catch(function () { return null; });
