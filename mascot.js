@@ -376,6 +376,7 @@
     var P = (rec && rec.pay || []).filter(function (p) { return p && p.key; }); if (!P.length) return null;
     t = digits(t);
     for (var i = 0; i < 12; i++) if (MONTHS[i].test(t)) { var m = P.filter(function (p) { return +String(p.key).split('-')[1] === i + 1; }).pop(); return m || { miss: true }; }
+    var mn = t.match(/(?:شهر|month)\s*(\d{1,2})\b/); if (mn) { var m3 = P.filter(function (p) { return +String(p.key).split('-')[1] === +mn[1]; }).pop(); return m3 || { miss: true }; }
     if (/اللي فات|الماضي|last month|previous/.test(t)) return P.filter(function (p) { return !p.open; }).pop() || { miss: true };
     return P.filter(function (p) { return p.open; }).pop() || P[P.length - 1];
   }
@@ -410,7 +411,7 @@
         });
       } },
     /* leave balance — exactly the Leave balance cards */
-    { test: function (t) { return !/(اذن|اذونات|permission|سماح|مين|who)/.test(t) && !HOW.test(t) && /(رصيد|اعتيادي|اعتيادى|عارض|balance|فاضل|باقي|متبقي|left|اخدت|خدت|استخدمت|استهلكت|used|taken)/.test(t) && /(رصيد|اجاز|اعتيادي|عارض|يوم|ايام|leave|balance|vacation)/.test(t); }, go: function (t) {
+    { test: function (t) { if (/(اذن|اذونات|permission|سماح|مين|who|ازاي|ازى|اطلب|اقدم|how to|how do)/.test(t)) return false; return /(رصيد|اعتيادي|اعتيادى|عارض|balance)/.test(t) || (/(اجاز|leave|vacation)/.test(t) && /(كام|قد ايه|فاضل|باقي|متبقي|عندي|ليا|left|how many|اخدت|خدت|استخدمت|استهلكت|used|taken)/.test(t)); }, go: function (t) {
         var b = balNow(); if (!b) return Promise.resolve(null);
         var fz = b.frozen ? '\n(الرصيد متجمد لحد ما فترة الاختبار تخلص)' : '';
         if (/(اخدت|خدت|استخدمت|استهلكت|used|taken)/.test(t)) return Promise.resolve(['h', g('خدت', 'خدتي') + ' السنة دي:\n• اعتيادي: ' + b.usedAn + ' يوم\n• عارضة: ' + b.usedCa + ' يوم']);
@@ -428,6 +429,22 @@
     { test: function (t) { return /(ريموت|من البيت|remote|wfh)/.test(t) && /(بتاعتي|بتاعي|ليا|عندي|اخدت|خدت|my|i have|كام يوم|كام مره)/.test(t) && !/(مين|حد |who|ازاي|اطلب)/.test(t); }, go: function () {
         var k = keyForDate(new Date()); if (!k) return Promise.resolve(null);
         return attFor(k).then(function (a) { var R = ((a && a.rows) || []).filter(function (r) { return /remote/i.test(r.leave || '') || /remote/i.test(r.type || ''); }); var n = (a && a.remote != null) ? a.remote : R.length; return ['h', 'أيام الريموت الشهر ده: ' + n + (R.length ? '\n' + R.slice(-5).map(function (r) { return '• ' + r.d; }).join('\n') : '')]; });
+      } },
+    /* days worked this month */
+    { test: function (t) { return /(اشتغلت|حضرت|ايام الشغل|ايام الحضور|ساعات الشغل|ساعات شغلي|worked)/.test(t) && /(كام|قد ايه|how many|how much|الشهر|اجمالي|total)/.test(t) && !DAYREF.test(digits(t)); }, go: function () {
+        var k = keyForDate(new Date()); if (!k) return Promise.resolve(null);
+        return attFor(k).then(function (a) {
+          var R = ((a && a.rows) || []).filter(function (r) { return r.inn; }), mins = 0;
+          R.forEach(function (r) { var m = String(r.hrs || '').match(/(\d+):(\d+)/); if (m) mins += (+m[1]) * 60 + (+m[2]); });
+          return ['h', g('حضرت ', 'حضرتي ') + R.length + ' يوم الشهر ده' + (mins ? '\nإجمالي ساعات الشغل: ' + Math.floor(mins / 60) + ':' + ('0' + (mins % 60)).slice(-2) : '')];
+        });
+      } },
+    /* warnings and investigations — My details */
+    { test: function (t) { return /(انذار|انذارات|تحقيق|تحقيقات|جزاءات|warning|investigation)/.test(t); }, go: function () {
+        return prof().then(function (pr) { var x = (pr && pr.extra) || {}, w = [].concat(x.warnings || []), v = [].concat(x.investigations || []);
+          if (!w.length && !v.length) return ['h', 'مفيش أي إنذارات أو تحقيقات في صفحتك 👏'];
+          var f = function (o) { return typeof o === 'string' ? o : [o.date || o.d, o.type || o.t, o.reason || o.note || o.r].filter(Boolean).join(' · '); };
+          return ['w', (w.length ? 'إنذارات (' + w.length + '):\n' + w.slice(-4).map(function (o) { return '• ' + f(o); }).join('\n') : '') + (v.length ? (w.length ? '\n' : '') + 'تحقيقات (' + v.length + '):\n' + v.slice(-4).map(function (o) { return '• ' + f(o); }).join('\n') : '')]; });
       } },
     /* grace minutes */
     { test: function (t) { return /(سماح|grace)/.test(t); }, go: function () {
@@ -470,7 +487,7 @@
     { test: function (t) { return /(مديري|المدير بتاعي|المديره بتاعتي|مين مديري|بتبع مين|تبع مين|reports to|my manager)/.test(t); }, go: function () { return prof().then(function (pr) { var m = profRow(pr, /reports to/i); return m ? ['h', g('انت', 'انتي') + ' بتتبع: ' + m] : ['d', 'مفيش مدير مكتوب في صفحة بياناتك.']; }); } },
     { test: function (t) { return /(عقد|contract)/.test(t) && !HOW.test(t); }, go: function () { return prof().then(function (pr) { var r = pr && pr.renew; if (r && r.date) return ['h', 'عقدك هيتجدد يوم ' + r.date + (r.days != null ? ' (فاضل ' + r.days + ' يوم)' : '')]; var d = profRow(pr, /renewal|contract end/i); return d ? ['h', 'تجديد العقد: ' + d] : ['d', 'مفيش ميعاد تجديد عقد مكتوب في صفحتك.']; }); } }
   ];
-  var DATA_RE = /رصيد|اجاز|اعتيادي|عارض|اذن|اذونات|سماح|حضور|انصراف|بصم|وصلت|مشيت|روحت|اتاخر|تاخير|غياب|غبت|خصم|مرتب|راتب|قبض|اوفر|اضافي|سلف|زياد|اتزود|طلب|ريموت|مامور|اختبار|اتعينت|عقد|وظيف|مدير|ساعات|اشتغلت|balance|leave|salary|late|absent|overtime|request|remote|permission|contract/;
+  var DATA_RE = /انذار|تحقيق|جيت|دخلت|خرجت|امبارح|رصيد|اجاز|اعتيادي|عارض|اذن|اذونات|سماح|حضور|انصراف|بصم|وصلت|مشيت|روحت|اتاخر|تاخير|غياب|غبت|خصم|مرتب|راتب|قبض|اوفر|اضافي|سلف|زياد|اتزود|طلب|ريموت|مامور|اختبار|اتعينت|عقد|وظيف|مدير|ساعات|اشتغلت|balance|leave|salary|late|absent|overtime|request|remote|permission|contract/;
   function localData(t) { var it = DATA_INTENTS.filter(function (x) { return x.test(t); })[0]; return it ? it.go(t) : local(t); }
 
   /* ---------- every portal page this person is allowed to see, read in the background (only column names ever leave the phone) ---------- */
@@ -542,7 +559,7 @@
   }
   function answer(q) {
     var t = norm(q);
-    if (DATA_RE.test(t)) return localData(t).then(function (r) { if (r || !(info && info.on)) return r; return smart(q).catch(function () { return null; }); }, function () { return null; });
+    if (DATA_RE.test(t) || DATA_INTENTS.some(function (x) { return x.test(t); })) return localData(t).then(function (r) { if (r || !(info && info.on)) return r; return smart(q).catch(function () { return null; }); }, function () { return null; });
     var words = t.trim().split(/\s+/).filter(String).length;
     var fixedLine = /^(عامل|عامله|عاملين) ايه|^ازيك|^انت مين|^انتي مين|^اسمي ايه|^انا اسمي ايه|الصفحه دي/.test(t.trim());
     if (info && info.on && words >= 4 && !fixedLine) return local(t).then(function (r) { return r || smart(q).catch(function () { return null; }); });
