@@ -118,6 +118,10 @@
     if (/casual/i.test(t)) return 'أجازة عارضة';
     if (/permission/i.test(t)) return 'إذن';
     if (/sick/i.test(t)) return 'أجازة مرضي';
+    if (/remote/i.test(t)) return 'شغل من البيت (ريموت)';
+    if (/mission/i.test(t)) return 'مأمورية';
+    if (/exception/i.test(t)) return 'استثناء';
+    if (/deducted/i.test(t)) return 'أجازة مخصومة من المرتب';
     return t;
   }
   function num(v) { var n = Number(v); return isNaN(n) ? null : Math.round(n * 10) / 10; }
@@ -250,7 +254,7 @@
     { re: /(مين|ايه).*(بيوافق|بيعتمد|مديري)|طلبي بيروح لمين/, go: function () { return Promise.resolve(['d', 'الطلب بيروح لمديرك المباشر الأول، وبعد موافقته بيروح لـ HR. هيجيلك إشعار أول ما حالته تتغير 🔔']); } },
     { re: /اشعار|اشعارات|notification/, go: function () { return Promise.resolve(['d', 'فعّل الإشعارات من البار اللي بيظهر تحت (تفعيل)، وهيجيلك إشعار لما طلبك يتوافق أو يترفض، ولما حد من التيم ياخد أجازة.']); } },
     { re: /(الشهر|الشهور).*(بيبدا|بيخلص|من امتي)|يوم 28|يوم 27/, go: function () { return Promise.resolve(['d', 'الشهر عندنا في الحضور والمرتب بيبدأ يوم 28 وبيخلص يوم 27 من الشهر اللي بعده.']); } },
-    { re: /(امسح|الغي(?!اب)|الغاء|اكنسل|كنسل|اسحب|cancel|delete|withdraw)/, go: function () { return Promise.resolve(['d', g('افتح My requests، والطلب اللي لسه Pending هتلاقي جنبه زرار Cancel، دوس عليه وخلاص.\nلو الطلب اتوافق عليه خلاص، كلم مديرك أو HR يلغوه.', 'افتحي My requests، والطلب اللي لسه Pending هتلاقي جنبه زرار Cancel، دوسي عليه وخلاص.\nلو الطلب اتوافق عليه خلاص، كلمي مديرك أو HR يلغوه.')]); } },
+    { re: /(امسح|الغي(?!اب)|الغاء|اكنسل|كنسل|اسحب|cancel|delete|withdraw)/, go: function () { return Promise.resolve(['d', g('افتح My requests ودوس Delete جنب الطلب.\nلو الطلب كان اتوافق عليه، أيامه هتتشال من حضورك.', 'افتحي My requests ودوسي Delete جنب الطلب.\nلو الطلب كان اتوافق عليه، أيامه هتتشال من حضورك.')]); } },
     { re: /(اجاز|اجازات).*(غيري|زمايلي|زميلي|التيم|الناس|الفريق|الباقي|غير)|مين (اجازه|واخد|في اجازه)|employees leaves|others|team leave/, go: function () { return Promise.resolve(['d', g('من الصفحة الرئيسية دوس Employees leaves، هتشوف أجازات زمايلك المتوافق عليها في كالندر 📅', 'من الصفحة الرئيسية دوسي Employees leaves، هتشوفي أجازات زمايلك المتوافق عليها في كالندر 📅')]); } },
     { test: function (t) { return HOW.test(t) && /(اجاز|اذن|طلب|مامور|ريموت|من البيت|نص يوم|عارض|leave|request|remote|permission|mission)/.test(t) && !/(ابصم|حضور|clock|كام|رصيد|فاضل|باقي|اخر|حاله|وصل|اتوافق|اترفض)/.test(t); }, go: function (t) {
         var y = howType(t), time = /Permission/.test(y[0]) ? g('\n• حدد الوقت من From time لـ To time', '\n• حددي الوقت من From time لـ To time') : '';
@@ -358,7 +362,8 @@
     var an = n2(b.anEarned) - n2(b.an), ca = n2(b.caEarned) - n2(b.ca);
     var card = document.querySelectorAll('#bal b');   // the cards on the page win if they are there
     if (card.length >= 2) { var a1 = parseFloat(digits(card[0].textContent)), c1 = parseFloat(digits(card[1].textContent)); if (!isNaN(a1)) an = a1; if (!isNaN(c1)) ca = c1; }
-    return { an: n2(an), ca: n2(ca), tot: n2(an + ca), usedAn: n2(b.an), usedCa: n2(b.ca), frozen: !!b.frozen };
+    var tt = card.length >= 3 ? parseFloat(digits(card[2].textContent)) : NaN;
+    return { an: n2(an), ca: n2(ca), tot: isNaN(tt) ? n2(an + ca) : tt, usedAn: n2(b.an), usedCa: n2(b.ca), frozen: !!b.frozen };
   }
   var PROF = null;
   function prof() { if (PROF) return Promise.resolve(PROF); return call('portalProfile', [tok(), '']).then(function (p) { PROF = typeof p === 'string' ? JSON.parse(p) : p; return PROF; }); }
@@ -419,6 +424,11 @@
         var used = (P.rows || []).length, free = Number(P.free) || 0, left = Math.max(free - used, 0);
         return Promise.resolve([left ? 'h' : 'w', 'الأذونات (' + (P.from || '') + ' لـ ' + (P.to || '') + '):\n• ' + g('استخدمت', 'استخدمتي') + ': ' + used + '\n• فاضلك: ' + left + ' من ' + free + ' ببلاش' + ((P.rows || []).length ? '\n' + P.rows.slice(-3).map(function (r) { return '• ' + (r.d || r[0] || '') + ' ' + (r.t1 || r.inn || '') + (r.t2 || r.out ? '–' + (r.t2 || r.out) : ''); }).join('\n') : '')]);
       } },
+    /* my own remote days this month — the Attendance Statement */
+    { test: function (t) { return /(ريموت|من البيت|remote|wfh)/.test(t) && /(بتاعتي|بتاعي|ليا|عندي|اخدت|خدت|my|i have|كام يوم|كام مره)/.test(t) && !/(مين|حد |who|ازاي|اطلب)/.test(t); }, go: function () {
+        var k = keyForDate(new Date()); if (!k) return Promise.resolve(null);
+        return attFor(k).then(function (a) { var R = ((a && a.rows) || []).filter(function (r) { return /remote/i.test(r.leave || '') || /remote/i.test(r.type || ''); }); var n = (a && a.remote != null) ? a.remote : R.length; return ['h', 'أيام الريموت الشهر ده: ' + n + (R.length ? '\n' + R.slice(-5).map(function (r) { return '• ' + r.d; }).join('\n') : '')]; });
+      } },
     /* grace minutes */
     { test: function (t) { return /(سماح|grace)/.test(t); }, go: function () {
         return attFor(keyForDate(new Date())).then(function (a) { var r = ((a && a.rows) || []).filter(function (x) { return x.left !== '' && x.left != null; }).pop(); return r ? ['h', 'فاضلك ' + r.left + ' دقيقة سماح الشهر ده'] : null; });
@@ -427,9 +437,12 @@
     { test: function (t) { return /(اتخصم|خصم|خصومات|جزاء|deduct)/.test(t) && !HOW.test(t); }, go: function (t) {
         var p = payFor(t); if (!p) return Promise.resolve(null); if (p.miss) return Promise.resolve(noPay({}));
         if (p.open) return attFor(p.key).then(function (a) {
-          var d = n2(a && a.ded), rows = ((a && a.rows) || []).filter(function (r) { return r.ded && r.ded !== '0'; });
-          if (!d && !rows.length) return ['h', 'مفيش أيام خصم في ' + mName(p) + ' لحد دلوقتي 👏'];
-          return ['w', 'أيام الخصم في ' + mName(p) + ': ' + d + '\n' + rows.slice(-4).map(function (r) { return '• ' + r.d + ': ' + r.ded + (r.note ? ' (' + r.note + ')' : ''); }).join('\n')];
+          var d = n2(a && a.ded), all = ((a && a.rows) || []);
+          var rows = all.filter(function (r) { return Number(r.ded) > 0; }), rev = all.filter(function (r) { return r.ded && isNaN(Number(r.ded)); });
+          var L = [];
+          if (!d && !rows.length) L.push('مفيش أيام خصم في ' + mName(p) + ' لحد دلوقتي 👏'); else L.push('أيام الخصم في ' + mName(p) + ': ' + d + '\n' + rows.slice(-4).map(function (r) { return '• ' + r.d + ': ' + r.ded + ' يوم'; }).join('\n'));
+          if (rev.length) L.push('أيام لسه تحت المراجعة: ' + rev.map(function (r) { return r.d.slice(0, 5); }).join('، '));
+          return [(d || rows.length) ? 'w' : 'h', L.join('\n')];
         });
         if (p.locked) return Promise.resolve(lockedMsg(p));
         return Promise.resolve(Number(p.ded) ? ['w', 'خصومات ' + mName(p) + ': ' + money(p.ded) + (p.dedTxt ? '\nالسبب: ' + p.dedTxt : '')] : ['h', 'مفيش أي خصومات في ' + mName(p) + ' 👏']);
@@ -451,7 +464,7 @@
     /* current salary — the figure on My details */
     { test: function (t) { return /(مرتب|راتب|salary)/.test(t) && !HOW.test(t) && !/(تاريخ|history|زياد|اتزود)/.test(t); }, go: function (t) {
         if (/(شهر|يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر|اللي فات|الماضي)/.test(t)) { var p = payFor(t); if (p && !p.miss) { if (p.open) return Promise.resolve(openMsg(p)); if (p.locked) return Promise.resolve(lockedMsg(p)); return Promise.resolve(['h', 'مرتب ' + mName(p) + ' (شامل الزيادات): ' + money(p.salary) + '\nاللي ' + g('قبضته', 'قبضتيه') + ': ' + money(p.out)]); } }
-        return prof().then(function (pr) { var c = (pr && pr.current) || profRow(pr, /current salary|salary now/i); return c ? ['h', 'مرتبك الحالي: ' + c] : null; });
+        return prof().then(function (pr) { var c = (pr && pr.current) || profRow(pr, /current salary|salary now/i); return c ? ['h', 'مرتبك الحالي: ' + (/^[\d.,\s]+$/.test(String(c)) ? money(String(c).replace(/[,\s]/g, '')) : c)] : null; });
       } },
     /* manager / contract / hire / job — from My details */
     { test: function (t) { return /(مديري|المدير بتاعي|المديره بتاعتي|مين مديري|بتبع مين|تبع مين|reports to|my manager)/.test(t); }, go: function () { return prof().then(function (pr) { var m = profRow(pr, /reports to/i); return m ? ['h', g('انت', 'انتي') + ' بتتبع: ' + m] : ['d', 'مفيش مدير مكتوب في صفحة بياناتك.']; }); } },
