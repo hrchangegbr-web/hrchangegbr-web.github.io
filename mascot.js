@@ -415,6 +415,9 @@
         var b = balNow(); if (!b) return Promise.resolve(null);
         var fz = b.frozen ? '\n(الرصيد متجمد لحد ما فترة الاختبار تخلص)' : '';
         if (/(اخدت|خدت|استخدمت|استهلكت|used|taken)/.test(t)) return Promise.resolve(['h', g('خدت', 'خدتي') + ' السنة دي:\n• اعتيادي: ' + b.usedAn + ' يوم\n• عارضة: ' + b.usedCa + ' يوم']);
+        var bb = (rec && rec.bal) || {};
+        if (/(في السنه|السنه كلها|السنه دي كلها|per year|a year|each year|سنويا)/.test(t)) return Promise.resolve(['h', 'رصيدك للسنة دي كلها:\n• اعتيادي: ' + n2(bb.anYear) + ' يوم\n• عارضة: ' + n2(bb.caYear) + ' يوم']);
+        if (/(هيزيد|بيزيد|يزيد|هيتضاف|بيتضاف|بيتجمع|accru|increase)/.test(t)) return Promise.resolve(['h', 'رصيدك بيزيد شوية كل شهر لحد ما يكمّل رصيد السنة (' + n2(bb.anYear) + ' اعتيادي و' + n2(bb.caYear) + ' عارضة).\nلحد النهارده اتضافلك ' + n2(bb.anEarned) + ' اعتيادي و' + n2(bb.caEarned) + ' عارضة، والفاضل دلوقتي ' + b.an + ' اعتيادي و' + b.ca + ' عارضة.']);
         if (/اعتيادي|اعتيادى|annual/.test(t) && !/عارض|casual/.test(t)) return Promise.resolve([b.an > 0 ? 'h' : 'w', 'فاضلك ' + b.an + ' يوم اعتيادي' + fz]);
         if (/عارض|casual/.test(t) && !/اعتيادي|annual/.test(t)) return Promise.resolve([b.ca > 0 ? 'h' : 'w', 'فاضلك ' + b.ca + ' يوم عارضة' + fz]);
         return Promise.resolve([b.tot > 0 ? 'h' : 'w', 'رصيد أجازاتك:\n• اعتيادي: ' + b.an + ' يوم\n• عارضة: ' + b.ca + ' يوم\n• الإجمالي: ' + b.tot + ' يوم' + fz]);
