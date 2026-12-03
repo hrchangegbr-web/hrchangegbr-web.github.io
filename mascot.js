@@ -65,6 +65,7 @@
     move(clamp(x, 0, W - w), clamp(y, 0, H - h));
   }
   function move(x, y) {
+    x = Math.round(x); y = Math.round(y);
     el._x = x; el._y = y;
     el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     layout();
@@ -886,7 +887,6 @@
   var strollT = null, sdir = -1, dragging = false;
   function weekend() { var d = new Date().getDay(); return d === 5 || d === 6; }
   function stroll(on) {
-    on = false; /* Salma (3 Dec): no walking at all */
     clearInterval(strollT); strollT = null;
     if (!on || !el) { if (el) { el.classList.remove('walk'); (fl || img).style.transform = ''; } return; }
     strollT = setInterval(function () {
@@ -899,9 +899,9 @@
       move(x, el._y);
     }, 40);
   }
-  var wanderT = null;
+  var wanderT = null, walkI = null;   /* only ONE walk at a time — two walks pulling opposite ways made her shake in place */
   function wander() {
-    clearTimeout(wanderT); return; /* Salma (3 Dec): no walking at all */
+    clearTimeout(wanderT);
     wanderT = setTimeout(function () {
       wander();
       if (!el || el.hidden || weekend() || busy || keepBub || dragging || sitting || strollT || document.activeElement === inp || !bub.hidden) return;
@@ -910,7 +910,7 @@
       var go = function (to, done) {
         var dir = to > el._x ? 1 : -1;
         el.classList.add('walk'); face(dir > 0 ? 'n' : 't');
-        var t = setInterval(function () {
+        clearInterval(walkI); var t = walkI = setInterval(function () {
           if (!el || dragging || busy || keepBub) { clearInterval(t); el.classList.remove('walk'); (fl || img).style.transform = ''; face('n'); return; }
           var x = el._x + dir * 1.3;
           if ((dir > 0 && x >= to) || (dir < 0 && x <= to)) { clearInterval(t); move(to, el._y); el.classList.remove('walk'); (fl || img).style.transform = ''; face('n'); done && done(); return; }
@@ -926,4 +926,4 @@
 })();
 
 /* Salma (2 Dec): no shaking or bobbing — the characters stay still */
-(function () { var st = document.createElement("style"); st.textContent = "#mc,#mc *,#mc *::before,#mc *::after,#mcopen,#mcopen *{animation:none!important}#mc,#mc *,#mcopen,#mcopen *{transition:none!important}#mc .lg{display:none!important}#mc .fl>img{clip-path:none!important;transform:none!important}"; (document.head || document.documentElement).appendChild(st); })();
+(function () { var st = document.createElement("style"); st.textContent = "#mc,#mc *,#mc *::before,#mc *::after,#mcopen,#mcopen *{animation:none!important}#mc,#mc *,#mcopen,#mcopen *{transition:none!important}#mc.walk .lg.l{animation:mcl .5s ease-in-out infinite!important}#mc.walk .lg.r{animation:mcl .5s ease-in-out infinite!important;animation-delay:-.25s!important}"; (document.head || document.documentElement).appendChild(st); })();
