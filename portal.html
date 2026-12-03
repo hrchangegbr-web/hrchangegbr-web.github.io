@@ -8,9 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Change">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png?v=3">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png?v=3">
 <style>html,body{margin:0;height:100%;background:#fafafa}#ld{display:grid;place-items:center;height:100%;font:15px -apple-system,Segoe UI,Arial,sans-serif;color:#777}</style>
 </head>
 <body>
@@ -20,7 +23,7 @@
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycby3-ug73lkNZkuNkZeN8d8oUTe8WWQv8DrIWhFOjG-N5yMU92zmqoNzv463bK0PYJ4Piw/exec';
   var HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">' +
+    '<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"><link rel="icon" type="image/png" href="favicon.png">' +
     '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Change">' +
     '<script src="shim.js?v=1"><\/script><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer><\/script>';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
