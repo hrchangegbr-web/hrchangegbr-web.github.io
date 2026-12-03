@@ -886,6 +886,7 @@
   var strollT = null, sdir = -1, dragging = false;
   function weekend() { var d = new Date().getDay(); return d === 5 || d === 6; }
   function stroll(on) {
+    on = false; /* Salma (3 Dec): no walking at all */
     clearInterval(strollT); strollT = null;
     if (!on || !el) { if (el) { el.classList.remove('walk'); (fl || img).style.transform = ''; } return; }
     strollT = setInterval(function () {
@@ -900,7 +901,7 @@
   }
   var wanderT = null;
   function wander() {
-    clearTimeout(wanderT);
+    clearTimeout(wanderT); return; /* Salma (3 Dec): no walking at all */
     wanderT = setTimeout(function () {
       wander();
       if (!el || el.hidden || weekend() || busy || keepBub || dragging || sitting || strollT || document.activeElement === inp || !bub.hidden) return;
@@ -925,4 +926,4 @@
 })();
 
 /* Salma (2 Dec): no shaking or bobbing — the characters stay still */
-(function () { var st = document.createElement("style"); st.textContent = "#mc,#mc *,#mc *::before,#mc *::after,#mcopen,#mcopen *{animation:none!important}"; (document.head || document.documentElement).appendChild(st); })();
+(function () { var st = document.createElement("style"); st.textContent = "#mc,#mc *,#mc *::before,#mc *::after,#mcopen,#mcopen *{animation:none!important}#mc,#mc *,#mcopen,#mcopen *{transition:none!important}#mc .lg{display:none!important}#mc .fl>img{clip-path:none!important;transform:none!important}"; (document.head || document.documentElement).appendChild(st); })();
