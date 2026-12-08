@@ -41,6 +41,12 @@ async function readFolder(client, path, since, withAtt, budget) {
   } finally { lock.release(); }
 }
 
+// every message UID still in a folder (no content): lets the portal drop emails that were deleted from the mailbox
+async function listUids(client, path) {
+  const lock = await client.getMailboxLock(path, { readOnly: true });
+  try { return ((await client.search({ all: true }, { uid: true })) || []).sort((a, b) => a - b); } finally { lock.release(); }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json');
@@ -59,6 +65,7 @@ module.exports = async (req, res) => {
     const budget = { used: 0 };
     const inbox = await readFolder(client, 'INBOX', Number(body.inbox) || 0, true, budget);
     const out = await readFolder(client, sent, Number(body.sent) || 0, false, budget);
+    if (body.list) inbox.all = await listUids(client, 'INBOX');
     send(200, { ok: true, inbox, sent: out });
   } catch (e) {
     send(502, { ok: false, err: String((e && (e.responseText || e.message)) || e).slice(0, 300) });
