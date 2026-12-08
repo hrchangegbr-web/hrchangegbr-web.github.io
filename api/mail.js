@@ -20,8 +20,33 @@ function refs(m) { const r = m.references; return (Array.isArray(r) ? r : r ? [r
 // the attachments the portal keeps (small inline logos / signature images are left out); the same order is used to fetch one later
 function attList(m) { return (m.attachments || []).filter(a => !(a.related && /^image\//.test(a.contentType || '') && a.size < 30000)); }
 
+const BIG = 3 * 1024 * 1024; // emails bigger than this are read part by part (text first, attachments listed only)
+// walks the MIME tree of a big email: its text parts and its attachments
+function walk(node, out) {
+  if (!node) return out;
+  if (node.childNodes && node.childNodes.length) { node.childNodes.forEach(n => walk(n, out)); return out; }
+  const type = String(node.type || '').toLowerCase(), disp = String(node.disposition || '').toLowerCase();
+  const name = (node.dispositionParameters && node.dispositionParameters.filename) || (node.parameters && node.parameters.name) || '';
+  if (!name && disp !== 'attachment' && (type === 'text/plain' || type === 'text/html')) out.text.push({ part: node.part || '1', type, charset: (node.parameters && node.parameters.charset) || 'utf-8' });
+  else if (name || disp === 'attachment') { if (!(node.id && /^image\//.test(type) && (node.size || 0) < 40000)) out.atts.push({ part: node.part || '1', name: name || 'attachment', mime: type || 'application/octet-stream', size: Math.round((node.size || 0) * (String(node.encoding || '').toLowerCase() === 'base64' ? 0.74 : 1)) }); }
+  return out;
+}
+async function streamText(stream, max) { const ch = []; let n = 0; for await (const c of stream) { ch.push(c); n += c.length; if (n > max) break; } return Buffer.concat(ch); }
+async function readBig(client, uid) {
+  const meta = await client.fetchOne(String(uid), { envelope: true, bodyStructure: true, headers: ['references', 'in-reply-to'] }, { uid: true });
+  const e = meta.envelope || {}, tree = walk(meta.bodyStructure, { text: [], atts: [] });
+  let text = '', html = '';
+  for (const t of tree.text) {
+    try { const d = await client.download(String(uid), t.part, { uid: true, maxBytes: 400000 }); const buf = await streamText(d.content, 400000); const str = buf.toString('utf8'); if (t.type === 'text/html') html = html || str; else text = text || str; } catch (x) {}
+  }
+  const hdr = String(meta.headers || ''), refsH = (hdr.split(/\r?\n(?=\S)/).find(l => /^references:/i.test(l)) || '');
+  const refs = (refsH.match(/<[^>]+>/g) || []).concat(e.inReplyTo ? [e.inReplyTo] : []);
+  const ad = l => (l || []).map(a => ({ name: a.name || '', email: String(a.address || '').toLowerCase() }));
+  return { uid, id: e.messageId || '', refs, date: e.date ? new Date(e.date).toISOString() : '', from: ad(e.from)[0] || {}, to: ad(e.to), subject: e.subject || '', text: text.slice(0, 60000), html: html.slice(0, 300000), atts: tree.atts.map((a, i) => Object.assign({ i }, a)) };
+}
+
 async function readFolder(client, path, since, withAtt, budget, max) {
-  const out = [], lock = await client.getMailboxLock(path, { readOnly: true });
+  const out = [], lock = await client.getMailboxLock(path, { readOnly: true }), t0 = Date.now();
   try {
     const st = client.mailbox, top = st.uidNext ? st.uidNext - 1 : 0;
     if (since < 0) since = 0; // -1: read the whole folder from the start (catch-up of older mail)
@@ -30,7 +55,14 @@ async function readFolder(client, path, since, withAtt, budget, max) {
     const uids = (await client.search({ uid: (since + 1) + ':*' }, { uid: true }) || []).filter(u => u > since).sort((a, b) => a - b).slice(0, max || MAX_MSGS);
     let last = since;
     for (const uid of uids) {
-      if (out.length && budget.used > MAX_TOTAL) break; // the rest comes on the next call
+      if (out.length && (budget.used > MAX_TOTAL || Date.now() - t0 > 30000)) break; // the rest comes on the next call
+      const sz = await client.fetchOne(String(uid), { size: true }, { uid: true });
+      if (!sz) { last = uid; continue; }
+      if (sz.size > BIG) { // big email (videos, large files): read its text and list its attachments without downloading them
+        let m = null; try { m = await readBig(client, uid); } catch (x) {}
+        if (m) { if (!withAtt) m.atts = []; budget.used += m.text.length + m.html.length; out.push(m); }
+        last = uid; continue;
+      }
       const msg = await client.fetchOne(String(uid), { source: true }, { uid: true });
       if (!msg || !msg.source) { last = uid; continue; }
       const m = await simpleParser(msg.source);
@@ -46,9 +78,14 @@ async function readFolder(client, path, since, withAtt, budget, max) {
 }
 
 // one piece of one attachment (base64), so files of any size can be copied in parts under Vercel's answer limit
-async function readAtt(client, uid, i, off, len) {
+async function readAtt(client, uid, i, off, len, part) {
   const lock = await client.getMailboxLock('INBOX', { readOnly: true });
   try {
+    if (part) { // big email: download just this attachment, up to the piece asked for
+      const d = await client.download(String(uid), String(part), { uid: true, maxBytes: off + len });
+      const buf = await streamText(d.content, off + len), end = Math.min(buf.length, off + len), size = Number((d.meta && d.meta.expectedSize) || 0);
+      return { ok: true, name: (d.meta && d.meta.filename) || 'attachment', mime: (d.meta && d.meta.contentType) || 'application/octet-stream', size, data: buf.subarray(off, end).toString('base64'), done: buf.length < off + len };
+    }
     const msg = await client.fetchOne(String(uid), { source: true }, { uid: true });
     if (!msg || !msg.source) return { ok: false, err: 'This email is no longer in the mailbox.' };
     const a = attList(await simpleParser(msg.source))[i];
@@ -95,7 +132,7 @@ module.exports = async (req, res) => {
   try {
     await client.connect();
     if (body.act === 'ping') { const boxes = (await client.list()).map(b => b.path + (b.specialUse ? ' ' + b.specialUse : '')); return send(200, { ok: true, boxes }); }
-    if (body.act === 'att') { const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE)); return send(r.ok ? 200 : 404, r); }
+    if (body.act === 'att') { const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || ''); return send(r.ok ? 200 : 404, r); }
     const sent = ((await client.list()).find(b => b.specialUse === '\\Sent') || {}).path || 'Sent';
     if (body.act === 'send') { const r = await sendMail(client, sent, body); return send(r.ok ? 200 : 400, r); }
     const budget = { used: 0 };
