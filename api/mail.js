@@ -96,9 +96,9 @@ async function readAtt(client, uid, i, off, len, part) {
 }
 
 // every message UID still in a folder (no content): lets the portal drop emails that were deleted from the mailbox
-async function listUids(client, path) {
+async function listUids(client, path, query) {
   const lock = await client.getMailboxLock(path, { readOnly: true });
-  try { return ((await client.search({ all: true }, { uid: true })) || []).sort((a, b) => a - b); } finally { lock.release(); }
+  try { return ((await client.search(query || { all: true }, { uid: true })) || []).sort((a, b) => a - b); } finally { lock.release(); }
 }
 
 // sends one reply from HR@change-gbr.com and keeps a copy in Sent, exactly like replying from webmail
@@ -139,6 +139,7 @@ module.exports = async (req, res) => {
     const inbox = await readFolder(client, 'INBOX', Number(body.inbox) || 0, true, budget, Number(body.max) || 0);
     const out = await readFolder(client, sent, Number(body.sent) || 0, false, budget);
     if (body.list) inbox.all = await listUids(client, 'INBOX');
+    if (body.unseen) inbox.unseen = await listUids(client, 'INBOX', { seen: false }); // emails still unread in the mailbox (blue dot in the portal)
     send(200, { ok: true, inbox, sent: out });
   } catch (e) {
     send(502, { ok: false, err: String((e && (e.responseText || e.message)) || e).slice(0, 300) });
