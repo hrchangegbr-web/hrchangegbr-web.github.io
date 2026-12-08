@@ -1,8 +1,12 @@
-// Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. READ-ONLY: it never sends, moves, deletes or marks anything.
+// Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never moves, deletes or marks anything.
+// The only thing it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent.
 // Called only by the portal server (Apps Script) with the shared key MAIL_KEY. The mailbox password lives only in Vercel (MAIL_PASS).
 const { ImapFlow } = require('imapflow');
 const { simpleParser } = require('mailparser');
 const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+const MailComposer = require('nodemailer/lib/mail-composer');
+const SMTP_HOST = process.env.SMTP_HOST || 'smtp.titan.email';
 
 const HOST = process.env.MAIL_HOST || 'imap.titan.email';
 const MAX_MSGS = 25;              // per call, per folder
@@ -60,6 +64,23 @@ async function listUids(client, path) {
   try { return ((await client.search({ all: true }, { uid: true })) || []).sort((a, b) => a - b); } finally { lock.release(); }
 }
 
+// sends one reply from HR@change-gbr.com and keeps a copy in Sent, exactly like replying from webmail
+async function sendMail(client, sentPath, b) {
+  const to = String(b.to || '').trim(), subject = String(b.subject || '').slice(0, 300), text = String(b.text || '');
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)) return { ok: false, err: 'Wrong email address.' };
+  if (!text.trim()) return { ok: false, err: 'The message is empty.' };
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const opts = { from: { name: process.env.MAIL_NAME || 'Change HR', address: process.env.MAIL_USER }, to, subject, text,
+    html: '<div style="font-family:Arial,sans-serif;font-size:14px;white-space:pre-wrap">' + esc(text) + '</div>' + (b.quote ? '<br><blockquote style="margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex;color:#555;white-space:pre-wrap">' + esc(String(b.quote).slice(0, 20000)) + '</blockquote>' : ''),
+    inReplyTo: b.inReplyTo || undefined, references: (b.references || []).filter(Boolean).slice(-20) };
+  const raw = await new MailComposer(opts).compile().build();
+  const id = (String(raw).match(/^Message-ID:\s*(<[^>]+>)/mi) || [])[1] || '';
+  const smtp = nodemailer.createTransport({ host: SMTP_HOST, port: 465, secure: true, auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS } });
+  await smtp.sendMail({ envelope: { from: process.env.MAIL_USER, to: [to] }, raw });
+  try { await client.append(sentPath, raw, ['\\Seen']); } catch (e) {}
+  return { ok: true, id };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json');
@@ -76,6 +97,7 @@ module.exports = async (req, res) => {
     if (body.act === 'ping') { const boxes = (await client.list()).map(b => b.path + (b.specialUse ? ' ' + b.specialUse : '')); return send(200, { ok: true, boxes }); }
     if (body.act === 'att') { const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE)); return send(r.ok ? 200 : 404, r); }
     const sent = ((await client.list()).find(b => b.specialUse === '\\Sent') || {}).path || 'Sent';
+    if (body.act === 'send') { const r = await sendMail(client, sent, body); return send(r.ok ? 200 : 400, r); }
     const budget = { used: 0 };
     const inbox = await readFolder(client, 'INBOX', Number(body.inbox) || 0, true, budget, Number(body.max) || 0);
     const out = await readFolder(client, sent, Number(body.sent) || 0, false, budget);
