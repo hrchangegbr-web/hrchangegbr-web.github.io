@@ -17,7 +17,8 @@ async function readFolder(client, path, since, withAtt, budget) {
   const out = [], lock = await client.getMailboxLock(path, { readOnly: true });
   try {
     const st = client.mailbox, top = st.uidNext ? st.uidNext - 1 : 0;
-    if (!since) since = Math.max(0, top - 60); // first run: only the latest 60 messages
+    if (since < 0) since = 0; // -1: read the whole folder from the start (catch-up of older mail)
+    else if (!since) since = Math.max(0, top - 60); // first run: only the latest 60 messages
     if (top <= since) return { msgs: out, last: since, more: false };
     const uids = (await client.search({ uid: (since + 1) + ':*' }, { uid: true }) || []).filter(u => u > since).sort((a, b) => a - b).slice(0, MAX_MSGS);
     let last = since;
