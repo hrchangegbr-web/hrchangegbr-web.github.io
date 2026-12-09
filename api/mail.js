@@ -148,6 +148,10 @@ module.exports = async (req, res) => {
       if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { if (body.act === 'seen') await client.messageFlagsAdd(uids.join(','), ['\\Seen'], { uid: true }); else await client.messageFlagsRemove(uids.join(','), ['\\Seen'], { uid: true }); } finally { lk.release(); } }
       return send(200, { ok: true, n: uids.length });
     }
+    if (body.act === 'struct') { // debugging: size and MIME layout of one email (no content)
+      const path = body.path || 'INBOX', lk = await client.getMailboxLock(path, { readOnly: true });
+      try { const m = await client.fetchOne(String(body.uid), { size: true, bodyStructure: true }, { uid: true }); const strip = n => n ? { type: n.type, part: n.part, size: n.size, disposition: n.disposition, dp: n.dispositionParameters, params: n.parameters, id: n.id, kids: (n.childNodes || []).map(strip) } : null; return send(200, { ok: true, size: m && m.size, tree: m && strip(m.bodyStructure), walked: m && walk(m.bodyStructure, { text: [], atts: [] }) }); } finally { lk.release(); }
+    }
     if (body.act === 'find') { // where is one email now? looks in every folder by its Message-ID (read-only)
       const mid = String(body.mid || '').trim(), hits = [];
       if (mid) for (const bx of await client.list()) { if (bx.flags && bx.flags.has && bx.flags.has('\\Noselect')) continue; try { const lk = await client.getMailboxLock(bx.path, { readOnly: true }); try { if (!client.mailbox.exists) continue; const want = mid.replace(/[<>]/g, '').toLowerCase(); for await (const m of client.fetch('1:*', { uid: true, envelope: true })) { if (String((m.envelope && m.envelope.messageId) || '').replace(/[<>]/g, '').toLowerCase() === want) hits.push({ path: bx.path, uid: m.uid }); } } finally { lk.release(); } } catch (e) {} }
