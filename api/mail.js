@@ -145,7 +145,12 @@ module.exports = async (req, res) => {
       if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { if (body.act === 'seen') await client.messageFlagsAdd(uids.join(','), ['\\Seen'], { uid: true }); else await client.messageFlagsRemove(uids.join(','), ['\\Seen'], { uid: true }); } finally { lk.release(); } }
       return send(200, { ok: true, n: uids.length });
     }
-    if (body.act === 'att') { const path = body.box ? await boxPath(client, body.box) : ''; const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || '', path); return send(r.ok ? 200 : 404, r); }
+    if (body.act === 'find') { // where is one email now? looks in every folder by its Message-ID (read-only)
+      const mid = String(body.mid || '').trim(), hits = [];
+      if (mid) for (const bx of await client.list()) { if (bx.flags && bx.flags.has && bx.flags.has('\\Noselect')) continue; try { const lk = await client.getMailboxLock(bx.path, { readOnly: true }); try { const u = await client.search({ header: { 'message-id': mid } }, { uid: true }); (u || []).forEach(x => hits.push({ path: bx.path, uid: x })); } finally { lk.release(); } } catch (e) {} }
+      return send(200, { ok: true, hits, boxes: (await client.list()).map(b => b.path) });
+    }
+    if (body.act === 'att') { const path = body.path ? String(body.path) : body.box ? await boxPath(client, body.box) : ''; const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || '', path); return send(r.ok ? 200 : 404, r); }
     if (body.act === 'box') { // Sent or Trash, oldest first from 'since' (-1 = the whole folder); read-only
       const path = await boxPath(client, body.box);
       if (!path) return send(200, { ok: true, msgs: [], last: 0, more: false, none: true });
