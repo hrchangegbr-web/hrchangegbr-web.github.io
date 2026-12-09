@@ -147,7 +147,7 @@ module.exports = async (req, res) => {
     }
     if (body.act === 'find') { // where is one email now? looks in every folder by its Message-ID (read-only)
       const mid = String(body.mid || '').trim(), hits = [];
-      if (mid) for (const bx of await client.list()) { if (bx.flags && bx.flags.has && bx.flags.has('\\Noselect')) continue; try { const lk = await client.getMailboxLock(bx.path, { readOnly: true }); try { const u = await client.search({ header: { 'message-id': mid } }, { uid: true }); (u || []).forEach(x => hits.push({ path: bx.path, uid: x })); } finally { lk.release(); } } catch (e) {} }
+      if (mid) for (const bx of await client.list()) { if (bx.flags && bx.flags.has && bx.flags.has('\\Noselect')) continue; try { const lk = await client.getMailboxLock(bx.path, { readOnly: true }); try { if (!client.mailbox.exists) continue; const want = mid.replace(/[<>]/g, '').toLowerCase(); for await (const m of client.fetch('1:*', { uid: true, envelope: true })) { if (String((m.envelope && m.envelope.messageId) || '').replace(/[<>]/g, '').toLowerCase() === want) hits.push({ path: bx.path, uid: m.uid }); } } finally { lk.release(); } } catch (e) {} }
       return send(200, { ok: true, hits, boxes: (await client.list()).map(b => b.path) });
     }
     if (body.act === 'att') { const path = body.path ? String(body.path) : body.box ? await boxPath(client, body.box) : ''; const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || '', path); return send(r.ok ? 200 : 404, r); }
