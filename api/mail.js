@@ -148,6 +148,16 @@ module.exports = async (req, res) => {
       if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { if (body.act === 'seen') await client.messageFlagsAdd(uids.join(','), ['\\Seen'], { uid: true }); else await client.messageFlagsRemove(uids.join(','), ['\\Seen'], { uid: true }); } finally { lk.release(); } }
       return send(200, { ok: true, n: uids.length });
     }
+    if (body.act === 'raw') { // one slice of one MIME part exactly as stored (still base64): fast for big files, nothing is downloaded twice
+      const path = body.path ? String(body.path) : body.box ? await boxPath(client, body.box) : 'INBOX', len = Math.min(3600000, Number(body.len) || 3600000), off = Number(body.off) || 0;
+      const lk = await client.getMailboxLock(path, { readOnly: true });
+      try {
+        const m = await client.fetchOne(String(body.uid), { bodyParts: [{ key: String(body.part), start: off, maxLength: len }] }, { uid: true });
+        const v = m && m.bodyParts ? [...m.bodyParts.values()][0] : null;
+        if (!v) return send(404, { ok: false, err: 'This email is no longer in the mailbox.' });
+        return send(200, { ok: true, data: v.toString('latin1'), got: v.length, done: v.length < len });
+      } finally { lk.release(); }
+    }
     if (body.act === 'struct') { // debugging: size and MIME layout of one email (no content)
       const path = body.path || 'INBOX', lk = await client.getMailboxLock(path, { readOnly: true });
       try { const m = await client.fetchOne(String(body.uid), { size: true, bodyStructure: true }, { uid: true }); const strip = n => n ? { type: n.type, part: n.part, size: n.size, disposition: n.disposition, dp: n.dispositionParameters, params: n.parameters, id: n.id, kids: (n.childNodes || []).map(strip) } : null; return send(200, { ok: true, size: m && m.size, tree: m && strip(m.bodyStructure), walked: m && walk(m.bodyStructure, { text: [], atts: [] }) }); } finally { lk.release(); }
