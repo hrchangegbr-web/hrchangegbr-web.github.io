@@ -1,6 +1,7 @@
 // Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never moves, deletes or marks anything.
 // The only things it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent,
 // and an email Salma opens in the portal is marked as read in the mailbox (act 'seen'), or back to unread when she asks (act 'unseen').
+// act 'box' reads (read-only) the Sent or Trash folder so the portal keeps a copy of everything there, attachments included.
 // Called only by the portal server (Apps Script) with the shared key MAIL_KEY. The mailbox password lives only in Vercel (MAIL_PASS).
 const { ImapFlow } = require('imapflow');
 const { simpleParser } = require('mailparser');
@@ -79,8 +80,8 @@ async function readFolder(client, path, since, withAtt, budget, max) {
 }
 
 // one piece of one attachment (base64), so files of any size can be copied in parts under Vercel's answer limit
-async function readAtt(client, uid, i, off, len, part) {
-  const lock = await client.getMailboxLock('INBOX', { readOnly: true });
+async function readAtt(client, uid, i, off, len, part, path) {
+  const lock = await client.getMailboxLock(path || 'INBOX', { readOnly: true });
   try {
     if (part) { // big email: download just this attachment, up to the piece asked for
       const d = await client.download(String(uid), String(part), { uid: true, maxBytes: off + len });
@@ -94,6 +95,12 @@ async function readAtt(client, uid, i, off, len, part) {
     const end = Math.min(a.content.length, off + len);
     return { ok: true, name: a.filename || 'attachment', mime: a.contentType || 'application/octet-stream', size: a.content.length, data: a.content.subarray(off, end).toString('base64'), done: end >= a.content.length };
   } finally { lock.release(); }
+}
+
+// the real folder name of Sent / Trash in this mailbox
+async function boxPath(client, box) {
+  const all = await client.list(), want = box === 'trash' ? '\\Trash' : '\\Sent', re = box === 'trash' ? /trash|deleted/i : /sent/i;
+  return ((all.find(b => b.specialUse === want) || all.find(b => re.test(b.path)) || {}).path) || '';
 }
 
 // every message UID still in a folder (no content): lets the portal drop emails that were deleted from the mailbox
@@ -138,7 +145,13 @@ module.exports = async (req, res) => {
       if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { if (body.act === 'seen') await client.messageFlagsAdd(uids.join(','), ['\\Seen'], { uid: true }); else await client.messageFlagsRemove(uids.join(','), ['\\Seen'], { uid: true }); } finally { lk.release(); } }
       return send(200, { ok: true, n: uids.length });
     }
-    if (body.act === 'att') { const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || ''); return send(r.ok ? 200 : 404, r); }
+    if (body.act === 'att') { const path = body.box ? await boxPath(client, body.box) : ''; const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || '', path); return send(r.ok ? 200 : 404, r); }
+    if (body.act === 'box') { // Sent or Trash, oldest first from 'since' (-1 = the whole folder); read-only
+      const path = await boxPath(client, body.box);
+      if (!path) return send(200, { ok: true, msgs: [], last: 0, more: false, none: true });
+      const since = Number(body.since); const r = await readFolder(client, path, since > 0 ? since : -1, true, { used: 0 }, Math.min(10, Number(body.max) || 6));
+      return send(200, Object.assign({ ok: true, path }, r));
+    }
     const sent = ((await client.list()).find(b => b.specialUse === '\\Sent') || {}).path || 'Sent';
     if (body.act === 'send') { const r = await sendMail(client, sent, body); return send(r.ok ? 200 : 400, r); }
     const budget = { used: 0 };
