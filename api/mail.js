@@ -1,5 +1,6 @@
 // Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never moves, deletes or marks anything.
-// The only thing it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent.
+// The only things it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent,
+// and an email Salma opens in the portal is marked as read in the mailbox (act 'seen').
 // Called only by the portal server (Apps Script) with the shared key MAIL_KEY. The mailbox password lives only in Vercel (MAIL_PASS).
 const { ImapFlow } = require('imapflow');
 const { simpleParser } = require('mailparser');
@@ -132,6 +133,11 @@ module.exports = async (req, res) => {
   try {
     await client.connect();
     if (body.act === 'ping') { const boxes = (await client.list()).map(b => b.path + (b.specialUse ? ' ' + b.specialUse : '')); return send(200, { ok: true, boxes }); }
+    if (body.act === 'seen') { // mark as read: only the 'seen' flag, nothing is moved or deleted
+      const uids = (body.uids || []).map(Number).filter(u => u > 0).slice(0, 200);
+      if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { await client.messageFlagsAdd(uids.join(','), ['\\Seen'], { uid: true }); } finally { lk.release(); } }
+      return send(200, { ok: true, n: uids.length });
+    }
     if (body.act === 'att') { const r = await readAtt(client, Number(body.uid), Number(body.i) || 0, Number(body.off) || 0, Math.min(PIECE, Number(body.len) || PIECE), body.part || ''); return send(r.ok ? 200 : 404, r); }
     const sent = ((await client.list()).find(b => b.specialUse === '\\Sent') || {}).path || 'Sent';
     if (body.act === 'send') { const r = await sendMail(client, sent, body); return send(r.ok ? 200 : 400, r); }
