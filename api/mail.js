@@ -28,9 +28,12 @@ function walk(node, out) {
   if (!node) return out;
   if (node.childNodes && node.childNodes.length) { node.childNodes.forEach(n => walk(n, out)); return out; }
   const type = String(node.type || '').toLowerCase(), disp = String(node.disposition || '').toLowerCase();
-  const name = (node.dispositionParameters && node.dispositionParameters.filename) || (node.parameters && node.parameters.name) || '';
+  // file names can come encoded (filename*=utf-8''Portfolio%20(mini).pdf), as Yahoo does for names with spaces or brackets
+  const pick = (o, k) => { if (!o) return ''; if (o[k]) return String(o[k]); const e = o[k + '*']; if (!e) return ''; try { return decodeURIComponent(String(e).replace(/^[^']*'[^']*'/, '')); } catch (x) { return String(e); } };
+  const name = pick(node.dispositionParameters, 'filename') || pick(node.parameters, 'name');
   if (!name && disp !== 'attachment' && (type === 'text/plain' || type === 'text/html')) out.text.push({ part: node.part || '1', type, charset: (node.parameters && node.parameters.charset) || 'utf-8' });
-  else if (name || disp === 'attachment') { if (!(node.id && /^image\//.test(type) && (node.size || 0) < 40000)) out.atts.push({ part: node.part || '1', name: name || 'attachment', mime: type || 'application/octet-stream', size: Math.round((node.size || 0) * (String(node.encoding || '').toLowerCase() === 'base64' ? 0.74 : 1)) }); }
+  else if (name || disp === 'attachment' || (type && !/^(text|multipart)\//.test(type))) { // any file part counts, even without a name
+    if (!name) node = Object.assign({}, node, { dispositionParameters: { filename: 'attachment.' + ((type.split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 8) || 'bin') } }); if (!(node.id && /^image\//.test(type) && (node.size || 0) < 40000)) out.atts.push({ part: node.part || '1', name: name || node.dispositionParameters.filename, mime: type || 'application/octet-stream', size: Math.round((node.size || 0) * (String(node.encoding || '').toLowerCase() === 'base64' ? 0.74 : 1)) }); }
   return out;
 }
 async function streamText(stream, max) { const ch = []; let n = 0; for await (const c of stream) { ch.push(c); n += c.length; if (n > max) break; } return Buffer.concat(ch); }
