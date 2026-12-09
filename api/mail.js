@@ -155,7 +155,8 @@ module.exports = async (req, res) => {
         const m = await client.fetchOne(String(body.uid), { bodyParts: [{ key: String(body.part), start: off, maxLength: len }] }, { uid: true });
         const v = m && m.bodyParts ? [...m.bodyParts.values()][0] : null;
         if (!v) return send(404, { ok: false, err: 'This email is no longer in the mailbox.' });
-        return send(200, { ok: true, data: v.toString('latin1'), got: v.length, done: v.length < len });
+        let info = {}; if (!off) { try { const st = await client.fetchOne(String(body.uid), { bodyStructure: true }, { uid: true }); const at = walk(st.bodyStructure, { text: [], atts: [] }).atts.find(x => x.part === String(body.part)); if (at) info = { name: at.name, mime: at.mime, size: at.size }; } catch (e) {} }
+        return send(200, Object.assign({ ok: true, data: v.toString('latin1'), got: v.length, done: v.length < len }, info));
       } finally { lk.release(); }
     }
     if (body.act === 'struct') { // debugging: size and MIME layout of one email (no content)
