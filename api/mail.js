@@ -1,6 +1,7 @@
 // Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never moves, deletes or marks anything.
 // The only things it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent,
 // and an email Salma opens in the portal is marked as read in the mailbox (act 'seen'), or back to unread when she asks (act 'unseen').
+// act 'codes' reads (read-only) the sign-in code emails of the last minutes, so employees get them through the portal.
 // act 'box' reads (read-only) the Sent or Trash folder so the portal keeps a copy of everything there, attachments included.
 // Called only by the portal server (Apps Script) with the shared key MAIL_KEY. The mailbox password lives only in Vercel (MAIL_PASS).
 const { ImapFlow } = require('imapflow');
@@ -158,6 +159,26 @@ module.exports = async (req, res) => {
         let info = {}; if (!off) { try { const st = await client.fetchOne(String(body.uid), { bodyStructure: true }, { uid: true }); const at = walk(st.bodyStructure, { text: [], atts: [] }).atts.find(x => x.part === String(body.part)); if (at) info = { name: at.name, mime: at.mime, size: at.size }; } catch (e) {} }
         return send(200, Object.assign({ ok: true, data: v.toString('latin1'), got: v.length, done: v.length < len }, info));
       } finally { lk.release(); }
+    }
+    if (body.act === 'codes') { // sign-in codes (Claude, Magnific, Microsoft...) that arrived in the last few minutes; read-only, nothing is marked as read
+      const mins = Math.min(60, Number(body.mins) || 20), since = Date.now() - mins * 60000, pats = (body.from || []).map(x => new RegExp(String(x), 'i')), out = [];
+      const lk = await client.getMailboxLock('INBOX', { readOnly: true });
+      try {
+        const top = client.mailbox.uidNext ? client.mailbox.uidNext - 1 : 0, lo = Math.max(1, top - 40);
+        const cands = [];
+        for await (const m of client.fetch(lo + ':*', { uid: true, envelope: true, internalDate: true }, { uid: true })) {
+          const d = new Date(m.internalDate || (m.envelope && m.envelope.date) || 0).getTime(), f = ((m.envelope && m.envelope.from) || []).map(a => String(a.address || '').toLowerCase()).join(' ');
+          if (d >= since && pats.some(r => r.test(f))) cands.push(m.uid);
+        }
+        for (const uid of cands.slice(-15)) {
+          const msg = await client.fetchOne(String(uid), { source: true, internalDate: true }, { uid: true }); if (!msg || !msg.source) continue;
+          const m = await simpleParser(msg.source), h = k => String((m.headers && m.headers.get(k) && (m.headers.get(k).text || m.headers.get(k))) || '');
+          const txt = String(m.text || '').trim() || String(m.html || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+          const links = (String(m.html || '').match(/href="(https:[^"]+)"/gi) || []).map(x => x.slice(6, -1).replace(/&amp;/g, '&')).slice(0, 15);
+          out.push({ uid, at: new Date(msg.internalDate || m.date || Date.now()).toISOString(), from: (addr(m.from)[0] || {}).email || '', to: addr(m.to).map(a => a.email), cc: addr(m.cc).map(a => a.email), delivered: [h('delivered-to'), h('x-forwarded-to'), h('x-original-to'), h('x-forwarded-for')].join(' ').toLowerCase(), subject: m.subject || '', text: txt.slice(0, 4000), links });
+        }
+      } finally { lk.release(); }
+      return send(200, { ok: true, codes: out });
     }
     if (body.act === 'struct') { // debugging: size and MIME layout of one email (no content)
       const path = body.path || 'INBOX', lk = await client.getMailboxLock(path, { readOnly: true });
