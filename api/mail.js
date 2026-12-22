@@ -1,4 +1,4 @@
-// Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never moves, deletes or marks anything.
+// Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never deletes anything for good; the only move is act 'trash' (Salma's Delete button), which puts a conversation in the mailbox Trash.
 // The only things it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent,
 // and an email Salma opens in the portal is marked as read in the mailbox (act 'seen'), or back to unread when she asks (act 'unseen').
 // act 'codes' reads (read-only) the sign-in code emails of the last minutes, so employees get them through the portal.
@@ -144,6 +144,19 @@ module.exports = async (req, res) => {
   try {
     await client.connect();
     if (body.act === 'ping') { const boxes = (await client.list()).map(b => b.path + (b.specialUse ? ' ' + b.specialUse : '')); return send(200, { ok: true, boxes }); }
+    if (body.act === 'trash') { // Salma pressed Delete in the portal: the emails of that conversation go to the mailbox Trash (not erased; they can still be restored from Trash)
+      const trash = await boxPath(client, 'trash'); if (!trash) return send(500, { ok: false, err: 'The mailbox has no Trash folder.' });
+      const uids = (body.uids || []).map(Number).filter(n => n > 0), norm = x => String(x || '').replace(/[<>]/g, '').trim().toLowerCase(), mids = new Set((body.mids || []).map(norm).filter(Boolean)), moved = { inbox: 0, other: 0 };
+      if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { const r = await client.messageMove(uids.join(','), trash, { uid: true }); moved.inbox = r && r.uidMap ? r.uidMap.size : uids.length; } catch (e) {} finally { lk.release(); } }
+      if (mids.size) { // copies kept elsewhere (Sent, Archive, other folders), found by their Message-ID
+        for (const bx of await client.list()) {
+          if (bx.path === trash || bx.path === 'INBOX' || (bx.flags && bx.flags.has && bx.flags.has('\\Noselect'))) continue;
+          const lk = await client.getMailboxLock(bx.path); const hit = [];
+          try { if (client.mailbox.exists) for await (const m of client.fetch('1:*', { uid: true, envelope: true })) { if (m.envelope && mids.has(norm(m.envelope.messageId))) hit.push(m.uid); } if (hit.length) { await client.messageMove(hit.join(','), trash, { uid: true }); moved.other += hit.length; } } catch (e) {} finally { lk.release(); }
+        }
+      }
+      return send(200, { ok: true, moved });
+    }
     if (body.act === 'seen' || body.act === 'unseen') { // mark as read / unread: only the 'seen' flag, nothing is moved or deleted
       const uids = (body.uids || []).map(Number).filter(u => u > 0).slice(0, 200);
       if (uids.length) { const lk = await client.getMailboxLock('INBOX'); try { if (body.act === 'seen') await client.messageFlagsAdd(uids.join(','), ['\\Seen'], { uid: true }); else await client.messageFlagsRemove(uids.join(','), ['\\Seen'], { uid: true }); } finally { lk.release(); } }
