@@ -1,4 +1,4 @@
-// Reads the HR@change-gbr.com mailbox for the portal's Hiring tab. It never deletes anything for good; the only move is act 'trash' (Salma's Delete button), which puts a conversation in the mailbox Trash.
+// Reads the HR@change-gbr.com mailbox (and Team@change-gbr.com when acct is 'team') for the portal's Hiring tab. It never deletes anything for good; the only move is act 'trash' (Salma's Delete button), which puts a conversation in the mailbox Trash.
 // The only things it writes: a reply Salma sends from the portal (act 'send') goes out through the mailbox's own SMTP and a copy is put in Sent,
 // and an email Salma opens in the portal is marked as read in the mailbox (act 'seen'), or back to unread when she asks (act 'unseen').
 // act 'codes' reads (read-only) the sign-in code emails of the last minutes, so employees get them through the portal.
@@ -10,6 +10,12 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const MailComposer = require('nodemailer/lib/mail-composer');
 const SMTP_HOST = process.env.SMTP_HOST || 'smtp.titan.email';
+// Which mailbox: the default is HR@change-gbr.com (MAIL_USER / MAIL_PASS); acct 'team' is Team@change-gbr.com (MAIL2_USER / MAIL2_PASS).
+// Each password lives only in Vercel, typed there by Salma. A reply always goes out from the same mailbox the email came to.
+function acctOf(b) {
+  if (b && b.acct === 'team') return { user: process.env.MAIL2_USER, pass: process.env.MAIL2_PASS, name: process.env.MAIL2_NAME || 'Change Team', env: 'MAIL2_USER / MAIL2_PASS' };
+  return { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS, name: process.env.MAIL_NAME || 'Change HR', env: 'MAIL_USER / MAIL_PASS' };
+}
 
 const HOST = process.env.MAIL_HOST || 'imap.titan.email';
 const MAX_MSGS = 25;              // per call, per folder
@@ -114,18 +120,18 @@ async function listUids(client, path, query) {
 }
 
 // sends one reply from HR@change-gbr.com and keeps a copy in Sent, exactly like replying from webmail
-async function sendMail(client, sentPath, b) {
+async function sendMail(client, sentPath, b, A) {
   const to = String(b.to || '').trim(), subject = String(b.subject || '').slice(0, 300), text = String(b.text || '');
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)) return { ok: false, err: 'Wrong email address.' };
   if (!text.trim()) return { ok: false, err: 'The message is empty.' };
   const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const opts = { from: { name: process.env.MAIL_NAME || 'Change HR', address: process.env.MAIL_USER }, to, subject, text,
+  const opts = { from: { name: A.name, address: A.user }, to, subject, text,
     html: '<div style="font-family:Arial,sans-serif;font-size:14px;white-space:pre-wrap">' + esc(text) + '</div>' + (b.quote ? '<br><blockquote style="margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex;color:#555;white-space:pre-wrap">' + esc(String(b.quote).slice(0, 20000)) + '</blockquote>' : ''),
     inReplyTo: b.inReplyTo || undefined, references: (b.references || []).filter(Boolean).slice(-20) };
   const raw = await new MailComposer(opts).compile().build();
   const id = (String(raw).match(/^Message-ID:\s*(<[^>]+>)/mi) || [])[1] || '';
-  const smtp = nodemailer.createTransport({ host: SMTP_HOST, port: 465, secure: true, auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS } });
-  await smtp.sendMail({ envelope: { from: process.env.MAIL_USER, to: [to] }, raw });
+  const smtp = nodemailer.createTransport({ host: SMTP_HOST, port: 465, secure: true, auth: { user: A.user, pass: A.pass } });
+  await smtp.sendMail({ envelope: { from: A.user, to: [to] }, raw });
   try { await client.append(sentPath, raw, ['\\Seen']); } catch (e) {}
   return { ok: true, id };
 }
@@ -139,8 +145,9 @@ module.exports = async (req, res) => {
   if (body == null) body = await new Promise(ok => { let s = ''; req.on('data', c => (s += c)); req.on('end', () => ok(s)); });
   if (typeof body === 'string') { try { body = JSON.parse(body || '{}'); } catch (e) { body = {}; } }
   if (!process.env.MAIL_KEY || !same(body.key, process.env.MAIL_KEY)) return send(401, { ok: false, err: 'Not allowed.' });
-  if (!process.env.MAIL_USER || !process.env.MAIL_PASS) return send(500, { ok: false, err: 'Mailbox is not set up yet in Vercel (MAIL_USER / MAIL_PASS).' });
-  const client = new ImapFlow({ host: HOST, port: 993, secure: true, auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }, logger: false, socketTimeout: 40000 });
+  const A = acctOf(body);
+  if (!A.user || !A.pass) return send(500, { ok: false, err: 'Mailbox is not set up yet in Vercel (' + A.env + ').' });
+  const client = new ImapFlow({ host: HOST, port: 993, secure: true, auth: { user: A.user, pass: A.pass }, logger: false, socketTimeout: 40000 });
   try {
     await client.connect();
     if (body.act === 'ping') { const boxes = (await client.list()).map(b => b.path + (b.specialUse ? ' ' + b.specialUse : '')); return send(200, { ok: true, boxes }); }
@@ -210,7 +217,7 @@ module.exports = async (req, res) => {
       return send(200, Object.assign({ ok: true, path }, r));
     }
     const sent = ((await client.list()).find(b => b.specialUse === '\\Sent') || {}).path || 'Sent';
-    if (body.act === 'send') { const r = await sendMail(client, sent, body); return send(r.ok ? 200 : 400, r); }
+    if (body.act === 'send') { const r = await sendMail(client, sent, body, A); return send(r.ok ? 200 : 400, r); }
     const budget = { used: 0 };
     const inbox = await readFolder(client, 'INBOX', Number(body.inbox) || 0, true, budget, Number(body.max) || 0);
     const out = await readFolder(client, sent, Number(body.sent) || 0, false, budget);
